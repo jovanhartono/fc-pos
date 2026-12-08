@@ -5,10 +5,14 @@ import { getPayload } from "payload";
 const getHome = createServerFn({ method: "GET" }).handler(async () => {
   const { default: config } = await import("@payload-config");
   const payload = await getPayload({ config });
-  const home = await payload.findGlobal({ slug: "home", depth: 1 });
-  const photo = typeof home.photo === "object" ? home.photo : null;
+  const { hero } = await payload.findGlobal({
+    slug: "landing",
+    depth: 1,
+    select: { hero: true },
+  });
+  const photo = typeof hero?.photos?.[0] === "object" ? hero.photos[0] : null;
   return {
-    headline: home.headline ?? "",
+    headline: hero?.sentence ?? "",
     photo: photo?.url ? { alt: photo.alt, url: photo.url } : null,
   };
 });

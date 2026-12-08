@@ -5,8 +5,14 @@ import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig } from "payload";
 
 import { Media } from "./collections/media";
+import { Services } from "./collections/services";
 import { Users } from "./collections/users";
-import { Home } from "./globals/home";
+import { BeforeAndAfterPage } from "./globals/before-and-after-page";
+import { Landing } from "./globals/landing";
+import { LinksPage } from "./globals/links-page";
+import { MemberPage } from "./globals/member-page";
+import { Site } from "./globals/site";
+import { StoresPage } from "./globals/stores-page";
 
 export default buildConfig({
   admin: {
@@ -21,8 +27,15 @@ export default buildConfig({
   },
   // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
-  collections: [Users, Media],
-  globals: [Home],
+  collections: [Services, Media, Users],
+  globals: [
+    Site,
+    Landing,
+    BeforeAndAfterPage,
+    StoresPage,
+    LinksPage,
+    MemberPage,
+  ],
   secret: process.env.PAYLOAD_SECRET ?? "",
   typescript: {
     outputFile: path.resolve(import.meta.dirname, "payload-types.ts"),
@@ -43,7 +56,7 @@ export default buildConfig({
           prefix: "site/media",
           disablePayloadAccessControl: true,
           generateFileURL: ({ filename, prefix }) =>
-            `${process.env.CDN_BASE_URL}/${prefix}/${filename}`,
+            `${process.env.CDN_BASE_URL}/${prefix}/${encodeURIComponent(filename)}`,
         },
       },
       bucket: process.env.S3_BUCKET ?? "",
