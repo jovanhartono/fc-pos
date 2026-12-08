@@ -36,7 +36,7 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 
 **Store**: A physical shop location. Every Order and every Shift belongs to one. _Avoid_: Branch, outlet
 
-**Pop-up booth**: A Store staffed only by cashiers. Its Items are cleaned at a main Store by that Store's workers: BSD at GRH, PIK at FMK, KMG at CR6. _Avoid_: Kiosk, satellite store
+**Pop-up booth**: A Store staffed only by cashiers. Its Items are cleaned at a main Store by that Store's workers: BSD at GRH, PIK at FMK, KMG at CR6. The public website calls it a drop-off booth. _Avoid_: Kiosk, satellite store
 
 **Customer**: The person who drops Items off and collects them, identified by their phone number.
 
