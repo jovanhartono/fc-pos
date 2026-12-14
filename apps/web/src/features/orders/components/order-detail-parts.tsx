@@ -8,7 +8,7 @@ export const CODE_HEADING =
 export const META_LINE = "text-muted-foreground text-body compact:text-subhead";
 
 export const ITEM_NAME =
-  "text-pretty font-medium text-headline leading-5 compact:text-body";
+  "text-pretty wrap-break-word font-medium text-headline leading-5 compact:text-body";
 export const ITEM_CODE =
   "break-all text-foreground text-subhead leading-snug tabular-nums";
 export const SERVICE_LIST = "mx-4 mb-1 divide-y border-t";

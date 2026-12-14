@@ -63,7 +63,7 @@ const NoticeItems = ({ orderId }: NoticeItemsProps) => {
         <ul className="divide-y border-t">
           {items.map((item) => (
             <li className="grid py-2" key={item.id}>
-              <span className="text-body">
+              <span className="text-body wrap-break-word">
                 {noticeItemName(item) || "Item"}
               </span>
               <span className="text-subhead text-muted-foreground">

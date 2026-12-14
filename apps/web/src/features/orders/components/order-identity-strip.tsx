@@ -41,10 +41,6 @@ import { useNotifyCustomer } from "@/features/orders/hooks/use-notify-customer";
 import { formatOrderDateTime } from "@/features/orders/lib/format";
 import type { OrderActionGates } from "@/features/orders/lib/order-action-gates";
 import { showsPickupProgress } from "@/features/orders/lib/order-sheet";
-import {
-  formatNoticeTime,
-  noticeItemName,
-} from "@/features/orders/lib/pickup-notice";
 import { buildTrackingUrl } from "@/features/orders/lib/tracking-link";
 import { usePrintReceiptMutation } from "@/features/printing/hooks/use-print-receipt";
 import { cn } from "@/lib/utils";
@@ -55,13 +51,6 @@ interface OrderIdentityStripProps {
   detail: OrderDetail;
   gates: OrderActionGates;
 }
-
-// The pairs a notice told the Customer about, named the way the message did.
-const noticeItemNames = (items: OrderDetail["items"], itemIds: number[]) =>
-  items
-    .filter((item) => itemIds.includes(item.id))
-    .map((item) => noticeItemName(item) || item.item_code)
-    .join(", ");
 
 // oxlint-disable-next-line complexity -- one strip shows every Order action, each behind its own gate
 export const OrderIdentityStrip = ({
@@ -258,6 +247,7 @@ export const OrderIdentityStrip = ({
                 <CopyValue label="order code" value={detail.code} />
               </h1>
               <OrderBadges order={detail} />
+              {detail.notified && <NotifiedLabel />}
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
@@ -359,24 +349,6 @@ export const OrderIdentityStrip = ({
             />
             {` · ${meta}`}
           </p>
-          {detail.pickup_notices.length > 0 ? (
-            <ul className="grid gap-0.5 text-body compact:text-subhead">
-              {detail.pickup_notices.map((notice, index) => (
-                <li key={notice.sent_at}>
-                  {index === 0 && detail.notified ? (
-                    <>
-                      <NotifiedLabel />
-                      {" · "}
-                    </>
-                  ) : null}
-                  <span className="text-muted-foreground">
-                    {`${formatNoticeTime(notice.sent_at)} · ${notice.sent_by_name} · `}
-                  </span>
-                  {noticeItemNames(detail.items, notice.item_ids)}
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </div>
 
         {canNotify || collectableCount > 0 ? (
