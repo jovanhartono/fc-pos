@@ -6,13 +6,18 @@ import {
   complaintsTable,
   customersTable,
   itemsTable,
-  orderPickupNoticesTable,
   orderServiceStatusLogsTable,
   ordersServicesTable,
   ordersTable,
   servicesTable,
 } from "@/db/schema";
 import { hasLiveRework } from "@/modules/complaints/complaint.repository";
+import {
+  countShelfItemsSql,
+  itemReadySql,
+  orderNotifiedSql,
+  orderOnShelfSql,
+} from "@/modules/orders/order-pickup-notice.repository";
 import { itemNameColumns } from "@/modules/orders/order-read.repository";
 import { WORKSHOP_SERVICE_STATUSES } from "@/schema/order-status";
 import type { NormalizedPagination } from "@/utils/pagination";
@@ -102,27 +107,30 @@ export const listUndecidedComplaints = (storeId: number) =>
     )
     .orderBy(asc(complaintsTable.created_at));
 
-// Only Items still on the shelf count: one the Customer already took home
-// from a part pickup, or one cancelled or refunded, is not there.
-const shelfLineOfOrder = and(
-  eq(ordersServicesTable.order_id, ordersTable.id),
-  eq(ordersServicesTable.status, "ready_for_pickup")
-);
-
+// Partly ready Orders too: an express pair waits on the shelf while the rest of
+// its Order is still being cleaned.
 const onShelfAt = (storeId: number) =>
-  and(
-    eq(ordersTable.store_id, storeId),
-    eq(ordersTable.status, "ready_for_pickup")
-  );
+  and(eq(ordersTable.store_id, storeId), orderOnShelfSql(ordersTable));
+
+const shelfItems = countShelfItemsSql(ordersTable.id);
+
+// "Ready N days" counts from the last Item to reach the shelf. A partly ready
+// Order has no ready_at yet, so it reads its newest ready Item's time.
+const readySince =
+  sql<Date>`CASE WHEN ${ordersTable.status} = 'ready_for_pickup' THEN ${ordersTable.ready_at} ELSE (
+  SELECT max(g.created_at) FROM ${orderServiceStatusLogsTable} g
+  JOIN ${ordersServicesTable} ready_line ON ready_line.id = g.order_service_id
+  WHERE ready_line.order_id = ${ordersTable.id} AND ready_line.status = 'ready_for_pickup'
+    AND g.to_status = 'ready_for_pickup' AND ${itemReadySql(sql`ready_line.item_id`)}
+) END`.mapWith(ordersTable.ready_at);
 
 export const sumPickupShelf = (storeId: number) =>
   db
     .select({
-      items: sql<number>`COUNT(DISTINCT ${ordersServicesTable.item_id})::int`,
-      orders: sql<number>`COUNT(DISTINCT ${ordersTable.id})::int`,
+      items: sql<number>`COALESCE(SUM(${shelfItems.ready}), 0)::int`,
+      orders: sql<number>`COUNT(*)::int`,
     })
     .from(ordersTable)
-    .leftJoin(ordersServicesTable, shelfLineOfOrder)
     .where(onShelfAt(storeId))
     .then((rows) => rows[0] ?? { items: 0, orders: 0 });
 
@@ -131,16 +139,15 @@ export const listPickupShelf = (storeId: number, page: NormalizedPagination) =>
     .select({
       customer_name: customersTable.name,
       customer_phone: customersTable.phone_number,
-      items: sql<number>`COUNT(DISTINCT ${ordersServicesTable.item_id})::int`,
-      notified: sql<boolean>`EXISTS (SELECT 1 FROM ${orderPickupNoticesTable} WHERE ${orderPickupNoticesTable.order_id} = ${ordersTable.id})`,
+      items: shelfItems.ready,
+      items_in_shop: shelfItems.inShop,
+      notified: orderNotifiedSql(ordersTable),
       order_id: ordersTable.id,
-      ready_at: ordersTable.ready_at,
+      ready_at: readySince,
     })
     .from(ordersTable)
     .innerJoin(customersTable, eq(ordersTable.customer_id, customersTable.id))
-    .leftJoin(ordersServicesTable, shelfLineOfOrder)
     .where(onShelfAt(storeId))
-    .groupBy(ordersTable.id, customersTable.id)
-    .orderBy(asc(ordersTable.ready_at), asc(ordersTable.id))
+    .orderBy(sql`${readySince} DESC NULLS LAST`, desc(ordersTable.id))
     .limit(page.limit)
     .offset(page.offset);

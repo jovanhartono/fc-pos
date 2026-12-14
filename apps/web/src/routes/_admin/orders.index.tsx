@@ -63,6 +63,7 @@ const ordersSearchSchema = z.object({
     .catch(undefined),
   refundStatus: z.enum(REFUND_STATUS_VALUES).optional().catch(undefined),
   notified: z.enum(NOTIFIED_VALUES).optional().catch(undefined),
+  onShelf: z.literal(true).optional().catch(undefined),
   dateFrom: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/u)
@@ -104,6 +105,7 @@ const buildOrdersListParams = (
       : {}),
     ...(filters.refundStatus ? { refund_status: filters.refundStatus } : {}),
     ...(filters.notified ? { notified: filters.notified } : {}),
+    ...(filters.onShelf ? { on_shelf: true } : {}),
     ...(filters.dateFrom ? { date_from: filters.dateFrom } : {}),
     ...(filters.dateTo ? { date_to: filters.dateTo } : {}),
     ...(filters.paidFrom ? { paid_from: filters.paidFrom } : {}),

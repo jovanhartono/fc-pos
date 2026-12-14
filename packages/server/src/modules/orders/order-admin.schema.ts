@@ -78,6 +78,12 @@ export const POSTOrderPickupEventSchema = z.object({
   item_ids: z.array(z.coerce.number().int().positive()).min(1),
 });
 
+export const POSTOrderPickupNoticeSchema = z.object({
+  // The Items the WhatsApp message named, so the record matches what the
+  // Customer read.
+  item_ids: z.array(z.coerce.number().int().positive()).min(1).optional(),
+});
+
 export const PATCHOrderServiceStatusSchema = z
   .object({
     cancel_note: z.string().trim().max(1000).optional(),

@@ -101,24 +101,39 @@ const lineComplaintRelations = {
   },
 } as const;
 
-// The newest Pickup notice only: the Order counts as notified once any exists.
-const latestPickupNoticeRelation = {
+// Newest first, each with the Items it named, so notified can be worked out.
+const pickupNoticesRelation = {
   pickupNotices: {
     columns: { sent_at: true },
     orderBy: { sent_at: "desc", id: "desc" },
-    limit: 1,
-    with: { sentBy: { columns: { name: true } } },
+    with: {
+      sentBy: { columns: { name: true } },
+      items: { columns: { item_id: true } },
+    },
   },
 } as const;
 
-export const toLastPickupNotice = (
-  notices: readonly { sent_at: Date; sentBy: { name: string } }[]
-) => {
+interface LoadedPickupNotice {
+  items: { item_id: number }[];
+  sent_at: Date;
+  sentBy: { name: string };
+}
+
+const toPickupNotice = (notice: LoadedPickupNotice) => ({
+  item_ids: notice.items.map((item) => item.item_id),
+  sent_at: notice.sent_at,
+  sent_by_name: notice.sentBy.name,
+});
+
+export const toLastPickupNotice = (notices: readonly LoadedPickupNotice[]) => {
   const [latest] = notices;
   return latest
     ? { sent_at: latest.sent_at, sent_by_name: latest.sentBy.name }
     : null;
 };
+
+export const toPickupNotices = (notices: readonly LoadedPickupNotice[]) =>
+  notices.map(toPickupNotice);
 
 export interface UserRef {
   id: number;
@@ -252,7 +267,7 @@ export const findOrderDetail = (id: number) =>
         },
         orderBy: { picked_up_at: "asc" },
       },
-      ...latestPickupNoticeRelation,
+      ...pickupNoticesRelation,
       products: {
         with: {
           product: true,
@@ -433,7 +448,7 @@ export const findOrderServiceDetail = (orderId: number, serviceId: number) =>
         with: {
           store: { columns: { id: true, code: true } },
           customer: { columns: { id: true, name: true, phone_number: true } },
-          ...latestPickupNoticeRelation,
+          ...pickupNoticesRelation,
           // Every line on the Order, for the "2 of 3 ready" the notice waits on.
           services: {
             columns: { item_id: true, pickup_event_id: true, status: true },

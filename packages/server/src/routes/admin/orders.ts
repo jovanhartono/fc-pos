@@ -24,6 +24,7 @@ import {
   POSTOrderDropoffPhotoPresignSchema,
   POSTOrderPickupEventPresignSchema,
   POSTOrderPickupEventSchema,
+  POSTOrderPickupNoticeSchema,
   POSTOrderRefundSchema,
   PUTOrderDropoffPhotoSchema,
 } from "@/modules/orders/order-admin.schema";
@@ -38,7 +39,10 @@ import {
   saveItemPhoto,
   saveOrderDropoffPhoto,
 } from "@/modules/orders/order-photo.service";
-import { createOrderPickupNotice } from "@/modules/orders/order-pickup-notice.service";
+import {
+  createOrderPickupNotice,
+  getPickupNoticeDraft,
+} from "@/modules/orders/order-pickup-notice.service";
 import {
   createOrderPickupEvent,
   createOrderPickupEventPresign,
@@ -380,14 +384,28 @@ const app = new Hono<OrderAccessEnv>()
       );
     }
   )
-  .post("/:id/pickup-notices", idParamSchema, async (c) => {
-    const user = c.get("jwtPayload");
+  .get("/:id/pickup-notices/draft", idParamSchema, async (c) => {
     const { id } = c.req.valid("param");
 
-    await createOrderPickupNotice({ orderId: id, user });
-
-    return c.json(success(null, "Pickup notice recorded"), StatusCodes.CREATED);
+    return c.json(success(await getPickupNoticeDraft(id)));
   })
+  .post(
+    "/:id/pickup-notices",
+    idParamSchema,
+    zodValidator("json", POSTOrderPickupNoticeSchema),
+    async (c) => {
+      const user = c.get("jwtPayload");
+      const { id } = c.req.valid("param");
+      const { item_ids: itemIds } = c.req.valid("json");
+
+      await createOrderPickupNotice({ itemIds, orderId: id, user });
+
+      return c.json(
+        success(null, "Pickup notice recorded"),
+        StatusCodes.CREATED
+      );
+    }
+  )
   .get("/:id/services/:serviceId", orderServiceParamSchema, async (c) => {
     const { id, serviceId } = c.req.valid("param");
 

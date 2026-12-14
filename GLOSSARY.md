@@ -104,7 +104,7 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 
 **Collectable**: Said of an Item still in the shop with no work left on it: every OrderService is ready for pickup, cancelled or refunded, and not all of them are cancelled.
 
-**Pickup notice**: A WhatsApp message from the Store's phone telling the Customer their Order is ready to collect, sent only once every Item still in the shop is Collectable. It counts as sent the moment staff open it in WhatsApp. An Order can have several, such as a resend after a Rework; once one is sent, the Order counts as notified. _Avoid_: Notification, reminder, WA blast
+**Pickup notice**: A WhatsApp message from the Store's phone telling the Customer that some or all of their Items are ready to collect, such as an express pair while the rest of the Order is still being worked on. It names every Item waiting in the shop ready for pickup, and counts as sent the moment staff open it in WhatsApp. An Order can have several, such as one for an express Item and one for the rest, or a resend after a Rework. An Item stays notified once a notice has named it, even through a Rework; an Order counts as notified once a notice is sent and no Item ready for pickup is left unnamed. _Avoid_: Notification, reminder, WA blast
 
 **OrderPickupEvent**: One handover of Items back to the Customer. An Order can have several.
 
@@ -178,7 +178,7 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 
 **Queue**: The list of Items waiting for work at a Store, priority first and then oldest first. Filtered by Category, an Item with Services in two Categories shows on both.
 
-**Counter**: The screen showing one Store's state right now, for everyone who works there: waiting work and the ready estimate per Category, Orders ready for pickup waiting for their Customer, and the Complaints and QC rejects still pending. The Day close sits beside it. _Avoid_: Dashboard (Home only launches pages), Today page
+**Counter**: The screen showing one Store's state right now, for everyone who works there: waiting work and the ready estimate per Category, Orders with Items ready for pickup waiting for their Customer, fully ready or not, and the Complaints and QC rejects still pending. The Day close sits beside it. _Avoid_: Dashboard (Home only launches pages), Today page
 
 **Member page**: The public page where a Customer joins and a Member sees their Tier, Points and Birthday reward, signed in with a Phone code. _Avoid_: Customer portal, account page, profile (that is a User's page)
 

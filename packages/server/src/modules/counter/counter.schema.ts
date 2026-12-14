@@ -33,7 +33,9 @@ export interface CounterCategory {
 export interface CounterShelfOrder {
   customer_name: string;
   customer_phone: string;
+  // Ready on the shelf, out of the Items still in the shop.
   items: number;
+  items_in_shop: number;
   notified: boolean;
   order_id: number;
   ready_days: number;

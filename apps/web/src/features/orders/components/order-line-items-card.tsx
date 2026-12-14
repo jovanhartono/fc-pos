@@ -1,3 +1,4 @@
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 
 import {
@@ -7,6 +8,7 @@ import {
 } from "@/components/message-row";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { WhatsappIcon } from "@/components/whatsapp-icon";
 import type { OrderDetail, OrderRefundReason } from "@/features/orders/api";
 import { ItemPhotoStrip } from "@/features/orders/components/item-photo-strip";
 import {
@@ -113,29 +115,43 @@ interface ItemBlockProps {
   orderId: number;
   item: OrderItem;
   isAdmin: boolean;
+  isNotified: boolean;
 }
 
 // One Item and every OrderService on it (ADR-0017), so a shoe in for a clean,
 // a repaint and leather care no longer reads as three unrelated lines.
-const ItemBlock = ({ orderId, item, isAdmin }: ItemBlockProps) => {
+const ItemBlock = ({ orderId, item, isAdmin, isNotified }: ItemBlockProps) => {
   const descriptors = getOrderServiceItemDetails(item);
   const totalRow = getItemTotalRow(item.services);
+  // Beside the name on a wide card, where the far right edge is a long look
+  // away; top right on a phone, where the name already fills the line.
+  const renderNotified = (className: string) =>
+    isNotified && (
+      <Badge className={className} variant="success">
+        <HugeiconsIcon icon={WhatsappIcon} />
+        Notified
+      </Badge>
+    );
 
   return (
     <Card className="gap-0 py-0">
       {/* The Item leads, the tag follows: the cashier says "the red New
 			    Balance", the shelf finds it by code. Each line shows its own status. */}
-      <header className="min-w-0 px-4 py-3">
-        {descriptors ? (
-          <>
-            <h3 className={ITEM_NAME}>{descriptors}</h3>
-            <p className={ITEM_CODE}>{item.item_code}</p>
-          </>
-        ) : (
-          <h3 className="text-headline leading-5 font-medium break-all tabular-nums compact:text-body">
-            {item.item_code}
-          </h3>
-        )}
+      <header className="flex items-start justify-between gap-3 px-4 py-3">
+        <div className="min-w-0">
+          <div className="flex items-start gap-2">
+            {descriptors ? (
+              <h3 className={ITEM_NAME}>{descriptors}</h3>
+            ) : (
+              <h3 className="text-headline leading-5 font-medium break-all tabular-nums compact:text-body">
+                {item.item_code}
+              </h3>
+            )}
+            {renderNotified("hidden sm:inline-flex")}
+          </div>
+          {descriptors && <p className={ITEM_CODE}>{item.item_code}</p>}
+        </div>
+        {renderNotified("sm:hidden")}
       </header>
       <ItemPhotoStrip
         isAdmin={isAdmin}
@@ -197,6 +213,9 @@ export const OrderLineItemsCard = ({
   isAdmin,
 }: OrderLineItemsCardProps) => {
   const { items, products } = detail;
+  const notifiedItemIds = new Set(
+    detail.pickup_notices.flatMap((notice) => notice.item_ids)
+  );
 
   const refundByProductId = new Map<number, RefundInfo>();
   for (const refund of detail.refunds ?? []) {
@@ -222,6 +241,7 @@ export const OrderLineItemsCard = ({
               isAdmin={isAdmin}
               item={item}
               key={item.id}
+              isNotified={notifiedItemIds.has(item.id)}
               orderId={orderId}
             />
           ))}

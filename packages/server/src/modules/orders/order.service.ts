@@ -8,9 +8,10 @@ import { resolveOrCreateCustomer } from "@/modules/customers/customer.service";
 import { assertActiveCourier } from "@/modules/orders/order-courier.service";
 import { assertCashierPaymentMethod } from "@/modules/orders/order-payment.service";
 import { hasStartPhoto } from "@/modules/orders/order-photo-gate.repository";
+import { isOrderNotified } from "@/modules/orders/order-pickup-notice.repository";
 import {
   findOrderDetail,
-  toLastPickupNotice,
+  toPickupNotices,
   withReworkOpenings,
 } from "@/modules/orders/order-read.repository";
 import { deriveOrderRefundStatus } from "@/modules/orders/order-refund-status";
@@ -566,7 +567,8 @@ export const getOrderDetailById = async (id: number) => {
       picked_up_at: event.picked_up_at,
       picked_up_by: event.pickedUpBy,
     })),
-    last_pickup_notice: toLastPickupNotice(pickupNotices),
+    pickup_notices: toPickupNotices(pickupNotices),
+    notified: isOrderNotified(items, pickupNotices),
     items,
     // Item statuses, not lines: "n of M picked up" counts Items (ADR-0017).
     fulfillment: summarizeOrderFulfillment(items.map((item) => item.status)),

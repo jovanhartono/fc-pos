@@ -113,13 +113,15 @@ const ReadyNote = ({ order }: ReadyNoteProps) => {
   const lastNotice = order.last_pickup_notice;
   const isOrderReady = order.status === "ready_for_pickup";
 
-  if (isOrderReady && !lastNotice) {
+  // An express pair is worth a message before the rest of its Order is done.
+  if (order.pickup_notice_owed) {
     return (
       <div className={cn("grid gap-3", READY_NOTE_CLASS)}>
         <p className="flex items-start gap-2">
           <ReadyIcon />
           <span>
-            <strong>All Items ready.</strong> Notify {order.customer.name}.
+            <strong>{isOrderReady ? "All Items ready." : "Ready."}</strong>{" "}
+            Notify {order.customer.name}.
           </span>
         </p>
         <Button
@@ -128,8 +130,7 @@ const ReadyNote = ({ order }: ReadyNoteProps) => {
           onClick={() =>
             notifyCustomer({
               customerName: order.customer.name,
-              phone: order.customer.phone_number,
-              lastNotice: null,
+              isNotified: false,
             })
           }
           type="button"
@@ -144,7 +145,7 @@ const ReadyNote = ({ order }: ReadyNoteProps) => {
   return (
     <div className={cn("flex items-start gap-2", READY_NOTE_CLASS)}>
       <ReadyIcon />
-      {isOrderReady && lastNotice ? (
+      {lastNotice ? (
         <p>
           <strong>Ready.</strong> {order.customer.name} was notified{" "}
           {formatNoticeTime(lastNotice.sent_at)}. Waiting for pickup at the

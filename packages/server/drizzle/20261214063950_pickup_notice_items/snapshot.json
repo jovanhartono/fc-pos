@@ -1,0 +1,293 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b435922f-bf6e-4fcd-a576-b409df1d5ac9",
+  "prevIds": [
+    "357ad8af-4786-4dcc-a79c-9da320106d0f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "order_pickup_notice_items"
+      ],
+      "writes": [
+        "s|tbl|public.order_pickup_notice_items",
+        "n|tbl|public.order_pickup_notice_items",
+        "e|tbl|public.order_pickup_notice_items",
+        "n|rel|public.order_pickup_notice_items",
+        "n|type|public.order_pickup_notice_items",
+        "n|rel|public.order_pickup_notice_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "order_pickup_notice_items",
+        "order_pickup_notice_items_item_idx"
+      ],
+      "writes": [
+        "s|idx|public.order_pickup_notice_items_item_idx",
+        "n|idx|public.order_pickup_notice_items_item_idx",
+        "e|idx|public.order_pickup_notice_items_item_idx",
+        "n|rel|public.order_pickup_notice_items_item_idx"
+      ],
+      "reads": [
+        "n|tbl|public.order_pickup_notice_items",
+        "n|sch|public",
+        "n|col|public.order_pickup_notice_items.item_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "order_pickup_notice_items",
+        "order_pickup_notice_items_notice_item_uidx"
+      ],
+      "writes": [
+        "s|idx|public.order_pickup_notice_items_notice_item_uidx",
+        "n|idx|public.order_pickup_notice_items_notice_item_uidx",
+        "e|idx|public.order_pickup_notice_items_notice_item_uidx",
+        "n|rel|public.order_pickup_notice_items_notice_item_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.order_pickup_notice_items",
+        "n|sch|public",
+        "n|col|public.order_pickup_notice_items.notice_id",
+        "n|col|public.order_pickup_notice_items.item_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "order_pickup_notice_items"
+      ],
+      "writes": [
+        "s|fk|public.order_pickup_notice_items.order_pickup_notice_items_item_id_items_id_fkey",
+        "n|fk|public.order_pickup_notice_items.order_pickup_notice_items_item_id_items_id_fkey",
+        "e|fk|public.order_pickup_notice_items.order_pickup_notice_items_item_id_items_id_fkey",
+        "n|con|public.order_pickup_notice_items.order_pickup_notice_items_item_id_items_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.order_pickup_notice_items",
+        "n|sch|public",
+        "n|tbl|public.items",
+        "n|sch|public",
+        "n|col|public.order_pickup_notice_items.item_id",
+        "n|col|public.items.id",
+        "e|uniqueness|public.items.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "order_pickup_notice_items"
+      ],
+      "writes": [
+        "s|fk|public.order_pickup_notice_items.order_pickup_notice_items_IbUCQnRB1wkC_fkey",
+        "n|fk|public.order_pickup_notice_items.order_pickup_notice_items_IbUCQnRB1wkC_fkey",
+        "e|fk|public.order_pickup_notice_items.order_pickup_notice_items_IbUCQnRB1wkC_fkey",
+        "n|con|public.order_pickup_notice_items.order_pickup_notice_items_IbUCQnRB1wkC_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.order_pickup_notice_items",
+        "n|sch|public",
+        "n|tbl|public.order_pickup_notices",
+        "n|sch|public",
+        "n|col|public.order_pickup_notice_items.notice_id",
+        "n|col|public.order_pickup_notices.id",
+        "e|uniqueness|public.order_pickup_notices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "order_pickup_notice_items",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "order_pickup_notice_items_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "item_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "notice_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "order_pickup_notice_items_item_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "order_pickup_notice_items_notice_item_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "notice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "order_pickup_notice_items_item_id_items_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "items",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "order_pickup_notice_items_IbUCQnRB1wkC_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "notice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "order_pickup_notices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "order_pickup_notice_items",
+        "name": "order_pickup_notice_items_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

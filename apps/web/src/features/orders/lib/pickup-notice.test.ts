@@ -2,8 +2,17 @@ import { describe, expect, test } from "bun:test";
 
 import { buildPickupNoticeMessage, whatsappUrl } from "./pickup-notice";
 
+const nike = {
+  brand: "Nike",
+  color: "White",
+  model: "Air Force 1",
+  services: ["Deep Clean Express"],
+};
+
 const base = {
   customerName: "Rina Kartika",
+  items: [nike],
+  itemsInWorkshop: 0,
   orderCode: "#BSD/14102026/7",
   pickupCode: "482913",
   total: 385_000,
@@ -60,6 +69,49 @@ describe("buildPickupNoticeMessage", () => {
 
     expect(message).toContain("Lacak pesanan: https://");
     expect(message).not.toContain("Lacak & bayar");
+  });
+
+  test("an express pair ready early says some, lists it, and counts the rest", () => {
+    const message = buildPickupNoticeMessage({
+      ...base,
+      isPaid: true,
+      itemsInWorkshop: 3,
+    });
+
+    expect(message).toContain(
+      "bahwa sebagian barang anda sudah siap untuk diambil"
+    );
+    expect(message).toContain(
+      "Barang yang siap diambil:\n1. Nike Air Force 1 White (Deep Clean Express)\n3 barang lainnya masih dalam proses.\n\nTotal Transaksi"
+    );
+  });
+
+  test("the last pairs drop 'some' and the workshop line", () => {
+    const message = buildPickupNoticeMessage({
+      ...base,
+      isPaid: true,
+      items: [
+        {
+          ...nike,
+          model: "Samba",
+          brand: "Adidas",
+          color: "Black",
+          services: ["Deep Clean Standard"],
+        },
+        {
+          brand: null,
+          color: null,
+          model: null,
+          services: ["Deep Clean Standard", "Unyellowing"],
+        },
+      ],
+    });
+
+    expect(message).toContain("bahwa barang anda sudah siap");
+    expect(message).toContain(
+      "Barang yang siap diambil:\n1. Adidas Samba Black (Deep Clean Standard)\n2. Deep Clean Standard, Unyellowing\n\nTotal Transaksi"
+    );
+    expect(message).not.toContain("lainnya");
   });
 });
 
