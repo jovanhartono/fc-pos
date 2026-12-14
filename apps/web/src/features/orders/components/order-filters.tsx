@@ -37,6 +37,8 @@ export interface OrderFilterValues {
   paymentMethodId?: number;
   refundStatus?: RefundStatusFilter;
   notified?: NotifiedFilter;
+  // Partly ready Orders too, which the Ready for Pickup tab leaves out.
+  onShelf?: true;
   dateFrom?: string;
   dateTo?: string;
   paidFrom?: string;
@@ -72,6 +74,11 @@ const NOTIFIED_OPTIONS = [
   [ALL, "All"],
   ["no", "Not notified"],
   ["yes", "Notified"],
+] as const;
+
+const SHELF_OPTIONS = [
+  [ALL, "All"],
+  ["yes", "On the Shelf"],
 ] as const;
 
 const optionLabel = (
@@ -181,6 +188,15 @@ const FilterFields = ({
         value={values.notified}
         onValueChange={(notified) => onChange({ notified })}
       />
+      <SegmentedFilter
+        id={`${idPrefix}-shelf`}
+        label="Shelf"
+        options={SHELF_OPTIONS}
+        value={values.onShelf ? "yes" : undefined}
+        onValueChange={(shelf) =>
+          onChange({ onShelf: shelf ? true : undefined })
+        }
+      />
     </div>
   );
 };
@@ -254,6 +270,13 @@ export const OrderFilters = ({
         onRemove: () => onChange({ notified: undefined }),
       });
     }
+    if (v.onShelf) {
+      chips.push({
+        id: "on-shelf",
+        label: "On the Shelf",
+        onRemove: () => onChange({ onShelf: undefined }),
+      });
+    }
     return chips;
   };
   const chips = chipsFor(values);
@@ -263,6 +286,7 @@ export const OrderFilters = ({
     paymentMethodId: undefined,
     refundStatus: undefined,
     notified: undefined,
+    onShelf: undefined,
     dateFrom: undefined,
     dateTo: undefined,
     paidFrom: undefined,
@@ -278,6 +302,7 @@ export const OrderFilters = ({
     paymentMethodId: values.paymentMethodId,
     refundStatus: values.refundStatus,
     notified: values.notified,
+    onShelf: values.onShelf,
     dateFrom: values.dateFrom,
     dateTo: values.dateTo,
     paidFrom: values.paidFrom,

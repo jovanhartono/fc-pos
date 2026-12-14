@@ -35,8 +35,7 @@ const ShelfNotifyAction = ({ order }: ShelfNotifyActionProps) => {
       onClick={() =>
         notifyCustomer({
           customerName: order.customer_name,
-          phone: order.customer_phone,
-          lastNotice: null,
+          isNotified: false,
         })
       }
       type="button"
@@ -64,7 +63,10 @@ const ShelfRow = ({ isActive, isWide, order }: ShelfRowProps) => {
     className: "rounded-none px-3",
     details: [
       `ready ${formatDays(order.ready_days)}`,
-      pluralize(order.items, "Item"),
+      // An express pair ready while the rest is still being cleaned.
+      order.items < order.items_in_shop
+        ? `${order.items}/${order.items_in_shop} Items`
+        : pluralize(order.items, "Item"),
     ],
     isActive,
     title: order.customer_name,
@@ -186,10 +188,10 @@ export const PickupShelfSection = ({
         />
         <Link
           className="block border-t border-border px-3 py-2 font-medium hover:bg-muted"
-          search={{ page: 1, status: "ready_for_pickup", storeId }}
+          search={{ onShelf: true, page: 1, storeId }}
           to="/orders"
         >
-          All {shelf.orders} Ready {shelf.orders === 1 ? "Order" : "Orders"} →
+          All {pluralize(shelf.orders, "Order")} on the Shelf →
         </Link>
       </div>
     )}

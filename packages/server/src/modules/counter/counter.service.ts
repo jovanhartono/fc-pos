@@ -181,6 +181,7 @@ export const getPickupShelf = async (
       customer_name: order.customer_name,
       customer_phone: order.customer_phone,
       items: order.items,
+      items_in_shop: order.items_in_shop,
       notified: order.notified,
       order_id: order.order_id,
       ready_days: order.ready_at ? daysSince(order.ready_at, now) : 0,

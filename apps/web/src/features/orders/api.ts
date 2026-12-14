@@ -25,6 +25,10 @@ export type OrderReceipt = InferResponseType<
   (typeof rpc.api.admin.orders)[":id"]["receipt"]["$get"]
 >["data"];
 
+export type PickupNoticeDraft = InferResponseType<
+  (typeof rpc.api.admin.orders)[":id"]["pickup-notices"]["draft"]["$get"]
+>["data"];
+
 // The queue's line-detail screen: one line plus enough of its Order to label
 // it (ADR-0016: no pickup_code here — that stays on the Order detail).
 export type OrderServiceDetail = InferResponseType<
@@ -60,6 +64,7 @@ export interface FetchOrdersQuery {
   payment_method_id?: number;
   refund_status?: "any" | "partial" | "full";
   notified?: "yes" | "no";
+  on_shelf?: boolean;
   overdue?: boolean;
   date_from?: string;
   date_to?: string;
@@ -214,6 +219,8 @@ export const ordersKeys = {
     [...ordersKeys.lists(), query ?? {}] as const,
   detail: (id: number) => [...ordersKeys.all, "detail", id] as const,
   receipt: (id: number) => [...ordersKeys.detail(id), "receipt"] as const,
+  pickupNoticeDraft: (id: number) =>
+    [...ordersKeys.detail(id), "pickup-notice-draft"] as const,
   orderService: (orderId: number, serviceId: number) =>
     [...ordersKeys.all, "service", orderId, serviceId] as const,
   paymentCharge: (orderId: number, chargeId: number) =>
@@ -250,6 +257,13 @@ export const fetchOrderDetail = (id: number) =>
 export const fetchOrderReceipt = (id: number) =>
   parseSuccessData<OrderReceipt>(
     rpc.api.admin.orders[":id"].receipt.$get({
+      param: { id: String(id) },
+    })
+  );
+
+const fetchPickupNoticeDraft = (id: number) =>
+  parseSuccessData<PickupNoticeDraft>(
+    rpc.api.admin.orders[":id"]["pickup-notices"].draft.$get({
       param: { id: String(id) },
     })
   );
@@ -303,6 +317,13 @@ export const ordersQueries = {
     queryOptions({
       queryKey: ordersKeys.receipt(id),
       queryFn: () => fetchOrderReceipt(id),
+    }),
+  // Read fresh each time the dialog opens: a pair may have passed QC a minute ago.
+  pickupNoticeDraft: (id: number) =>
+    queryOptions({
+      queryKey: ordersKeys.pickupNoticeDraft(id),
+      queryFn: () => fetchPickupNoticeDraft(id),
+      gcTime: 0,
     }),
   orderService: (orderId: number, serviceId: number) =>
     queryOptions({
@@ -527,10 +548,11 @@ export const createOrderPickupEvent = (
     })
   );
 
-export const createOrderPickupNotice = (orderId: number) =>
+export const createOrderPickupNotice = (orderId: number, itemIds: number[]) =>
   parseResponse(
     rpc.api.admin.orders[":id"]["pickup-notices"].$post({
       param: { id: String(orderId) },
+      json: { item_ids: itemIds },
     })
   );
 

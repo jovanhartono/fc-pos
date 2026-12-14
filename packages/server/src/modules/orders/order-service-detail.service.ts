@@ -1,5 +1,9 @@
 import { hasStartPhoto } from "@/modules/orders/order-photo-gate.repository";
 import {
+  isPickupNoticeOwed,
+  toNoticeItems,
+} from "@/modules/orders/order-pickup-notice.repository";
+import {
   findOrderServiceDetail,
   toLastPickupNotice,
   withReworkOpenings,
@@ -21,7 +25,7 @@ export const getOrderServiceDetail = async (
   const { images: rawImages, ...itemCard } = item;
   const { services: orderLines, pickupNotices, ...orderFields } = order;
 
-  const linesByItem = Map.groupBy(orderLines, (orderLine) => orderLine.item_id);
+  const orderItems = toNoticeItems(orderLines);
 
   const images = rawImages.map(({ image_path, ...image }) => ({
     ...image,
@@ -32,8 +36,9 @@ export const getOrderServiceDetail = async (
   return {
     order: {
       ...orderFields,
-      ...countItemsReady([...linesByItem.values()]),
+      ...countItemsReady(orderItems.map((orderItem) => orderItem.services)),
       last_pickup_notice: toLastPickupNotice(pickupNotices),
+      pickup_notice_owed: isPickupNoticeOwed(orderItems, pickupNotices),
     },
     line: {
       ...opened,

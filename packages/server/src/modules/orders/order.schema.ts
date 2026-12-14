@@ -28,6 +28,8 @@ export const GETOrdersQuerySchema = z
     // Not a status of its own: ready_for_pickup aged past the shelf window.
     overdue: z.stringbool().optional(),
     notified: z.enum(["yes", "no"]).optional(),
+    // Partly ready Orders too, which status=ready_for_pickup leaves out.
+    on_shelf: z.stringbool().optional(),
 
     customer_id: z.coerce.number().int().positive().optional(),
     store_id: z.coerce.number().int().positive().optional(),
@@ -81,6 +83,7 @@ export interface NormalizedOrderListQuery {
   limit: number;
   notified?: ParsedOrdersQuery["notified"];
   offset: number;
+  on_shelf?: boolean;
   overdue?: boolean;
   paid_from?: string;
   paid_to?: string;
@@ -116,6 +119,7 @@ export const normalizeOrderListQuery = (
     refund_status: query?.refund_status,
     overdue: query?.overdue,
     notified: query?.notified,
+    on_shelf: query?.on_shelf,
     customer_id: query?.customer_id,
     store_id: query?.store_id,
     created_by: query?.created_by,

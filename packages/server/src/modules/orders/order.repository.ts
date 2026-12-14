@@ -12,6 +12,11 @@ import {
   ordersTable,
 } from "@/db/schema";
 import { BadRequestException } from "@/http-exceptions";
+import {
+  orderNotifiedSql,
+  orderOnShelfSql,
+  pickupNoticeOwedSql,
+} from "@/modules/orders/order-pickup-notice.repository";
 import { deriveOrderRefundStatus } from "@/modules/orders/order-refund-status";
 import type { OrderRefundStatus } from "@/modules/orders/order-refund-status";
 import { isNumericSearch } from "@/modules/orders/order-search";
@@ -111,9 +116,10 @@ interface FindOrdersResult {
   total: number;
 }
 
+// "Not notified" is the Orders still owed a notice, matching the Notify button.
 const NOTIFIED_FILTER = {
-  yes: { pickupNotices: true },
-  no: { NOT: { pickupNotices: true } },
+  yes: { RAW: (t: typeof ordersTable) => orderNotifiedSql(t) },
+  no: { RAW: (t: typeof ordersTable) => pickupNoticeOwedSql(t) },
 } as const;
 
 // The same split as deriveOrderRefundStatus, so the list never disagrees
@@ -189,6 +195,12 @@ const buildOrderWhere = (
 
   if (filters.notified) {
     conditions.push(NOTIFIED_FILTER[filters.notified]);
+  }
+
+  if (filters.on_shelf) {
+    conditions.push({
+      RAW: (t: typeof ordersTable) => orderOnShelfSql(t),
+    });
   }
 
   if (filters.store_id) {
@@ -292,6 +304,9 @@ export const findOrders = async (
         created_by: true,
         updated_by: true,
       },
+      extras: {
+        notified: (t) => orderNotifiedSql(t).as("notified"),
+      },
       with: {
         customer: {
           columns: {
@@ -310,7 +325,6 @@ export const findOrders = async (
             name: true,
           },
         },
-        pickupNotices: { columns: { id: true }, limit: 1 },
         services: {
           columns: {
             item_id: true,
@@ -352,7 +366,7 @@ export const findOrders = async (
     refunded_amount: row.refunded_amount,
     has_unpriced_line: hasUnpricedLine(row.services),
     has_complaint: row.services.some((line) => line.complaints.length > 0),
-    notified: row.pickupNotices.length > 0,
+    notified: row.notified,
     ...countItemsReady([
       ...Map.groupBy(row.services, (line) => line.item_id).values(),
     ]),

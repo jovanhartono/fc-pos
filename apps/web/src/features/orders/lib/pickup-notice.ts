@@ -5,8 +5,38 @@ import { formatMoneyParts } from "@/shared/money";
 const BANK_ACCOUNT = "BCA 7570751471 (Jovanus)";
 const SALES_PHONE = "+62 857-2322-0022";
 
+interface NoticeItem {
+  brand: string | null;
+  color: string | null;
+  model: string | null;
+  services: string[];
+}
+
+// Brand, model and colour, as the Customer would describe the pair. The tag
+// code means nothing to them.
+export const noticeItemName = (
+  item: Pick<NoticeItem, "brand" | "color" | "model">
+): string =>
+  [item.brand, item.model, item.color]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ");
+
+const noticeItemLine = (item: NoticeItem, index: number): string => {
+  const name = noticeItemName(item);
+  const services = item.services.join(", ");
+  if (!name) {
+    return `${index + 1}. ${services}`;
+  }
+  return services
+    ? `${index + 1}. ${name} (${services})`
+    : `${index + 1}. ${name}`;
+};
+
 interface PickupNoticeMessageInput {
   customerName: string;
+  items: NoticeItem[];
+  itemsInWorkshop: number;
   orderCode: string;
   pickupCode: string;
   total: number;
@@ -19,6 +49,8 @@ interface PickupNoticeMessageInput {
 
 export const buildPickupNoticeMessage = ({
   customerName,
+  items,
+  itemsInWorkshop,
   orderCode,
   pickupCode,
   total,
@@ -39,13 +71,22 @@ export const buildPickupNoticeMessage = ({
     ? ["Status Pembayaran: *LUNAS*"]
     : ["Status Pembayaran: *BELUM LUNAS*", ...bankLines];
 
+  const isPartial = itemsInWorkshop > 0;
+  const workshopLines = isPartial
+    ? [`${itemsInWorkshop} barang lainnya masih dalam proses.`]
+    : [];
+
   return [
     `Halo, ${customerName}!`,
-    "Kami ingin menginformasikan bahwa barang anda sudah siap untuk diambil dengan rincian sebagai berikut:",
+    `Kami ingin menginformasikan bahwa ${isPartial ? "sebagian " : ""}barang anda sudah siap untuk diambil dengan rincian sebagai berikut:`,
     "",
     `Nomor Invoice: ${orderCode}`,
     `Kode Pengambilan: *${pickupCode}*`,
     `${trackLabel}: ${trackingUrl}`,
+    "",
+    "Barang yang siap diambil:",
+    ...items.map(noticeItemLine),
+    ...workshopLines,
     "",
     `Total Transaksi: Rp ${formatMoneyParts(total).amount},00`,
     ...paymentLines,

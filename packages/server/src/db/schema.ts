@@ -881,6 +881,28 @@ export const orderPickupNoticesTable = pgTable(
   (table) => [index("order_pickup_notices_order_idx").on(table.order_id)]
 );
 
+// The Items a Pickup notice told the Customer about, so an express pair notified
+// on day 1 doesn't hide the three pairs that became ready on day 4.
+export const orderPickupNoticeItemsTable = pgTable(
+  "order_pickup_notice_items",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    item_id: integer("item_id")
+      .references(() => itemsTable.id, { onDelete: "cascade" })
+      .notNull(),
+    notice_id: integer("notice_id")
+      .references(() => orderPickupNoticesTable.id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  (table) => [
+    index("order_pickup_notice_items_item_idx").on(table.item_id),
+    uniqueIndex("order_pickup_notice_items_notice_item_uidx").on(
+      table.notice_id,
+      table.item_id
+    ),
+  ]
+);
+
 // Item photos, which work cannot start without (ADR-0012, ADR-0019). On the Item,
 // not the line: one shoe sold three Services is still one shoe in one condition.
 export const itemImagesTable = pgTable(

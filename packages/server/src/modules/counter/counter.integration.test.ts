@@ -631,7 +631,7 @@ describe("the pickup shelf", () => {
     expect(pickup_shelf.items).toBe(3);
   });
 
-  it("lists the Orders waiting longest first, as whole days", async () => {
+  it("lists the newest ready Orders first, as whole days", async () => {
     await shelfOfTwelve();
     await putOnShelf(bintaro, 1, jkt("2026-08-20T10:00"));
 
@@ -641,9 +641,9 @@ describe("the pickup shelf", () => {
     expect(counter.pickup_shelf.orders).toBe(12);
     expect(shelf.meta).toEqual({ limit: 20, offset: 0, total: 12 });
     expect(shelf.items.map((order) => order.ready_days)).toEqual([
-      29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18,
+      18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
     ]);
-    expect(shelf.items[0]).toMatchObject({
+    expect(shelf.items.at(-1)).toMatchObject({
       customer_name: "Budi Santoso",
       customer_phone: "+628111222333",
       items: 1,
@@ -656,7 +656,7 @@ describe("the pickup shelf", () => {
 
     const last = await shelfOf({ offset: 10 });
 
-    expect(last.items.map((order) => order.ready_days)).toEqual([19, 18]);
+    expect(last.items.map((order) => order.ready_days)).toEqual([28, 29]);
     expect(last.meta).toEqual({ limit: 20, offset: 10, total: 12 });
   });
 
@@ -690,7 +690,72 @@ describe("the pickup shelf", () => {
     const shelf = await shelfOf();
     expect(shelf.items[0]).toMatchObject({
       items: 2,
+      items_in_shop: 2,
       ready_days: 0,
     });
+  });
+
+  it("lists an express pair whose Order is still in the workshop", async () => {
+    // One express pair ready yesterday; three standard pairs still in progress.
+    const [express, ...standard] = await placeLines(shop.store, 4);
+    await setStatus([express], "ready_for_pickup");
+    await readyLog(express, jkt("2026-09-29T15:00"));
+    await setStatus(standard, "processing");
+    await testDb
+      .update(ordersTable)
+      .set({ status: "processing" })
+      .where(eq(ordersTable.id, express.orderId));
+
+    const { pickup_shelf } = await counterOf();
+    expect(pickup_shelf).toEqual({ items: 1, orders: 1 });
+    const shelf = await shelfOf();
+    expect(shelf.items[0]).toMatchObject({
+      items: 1,
+      items_in_shop: 4,
+      notified: false,
+      ready_days: 1,
+    });
+  });
+
+  it("ages a partly ready Order from its newest ready Item", async () => {
+    const [[older], [newer], [cleaned, repaint]] = await placeOrder(
+      shop.store,
+      [
+        { serviceIds: [shop.serviceId] },
+        { serviceIds: [shop.serviceId] },
+        { serviceIds: [shop.serviceId, repaintServiceId] },
+      ],
+      jkt("2026-09-20T10:00")
+    );
+    await setStatus([older, newer, cleaned], "ready_for_pickup");
+    await readyLog(older, jkt("2026-09-25T15:00"));
+    await readyLog(newer, jkt("2026-09-26T15:00"));
+    // Cleaned yesterday, but still waiting for its Repaint: not on the shelf.
+    await readyLog(cleaned, jkt("2026-09-29T15:00"));
+    await setStatus([repaint], "processing");
+    await testDb
+      .update(ordersTable)
+      .set({ status: "processing" })
+      .where(eq(ordersTable.id, older.orderId));
+
+    const shelf = await shelfOf();
+    expect(shelf.items[0]).toMatchObject({ items: 2, ready_days: 4 });
+  });
+
+  it("leaves off a cleaned shoe whose Repaint is still to do", async () => {
+    const [[cleaned, repaint]] = await placeOrder(
+      shop.store,
+      [{ serviceIds: [shop.serviceId, repaintServiceId] }],
+      jkt("2026-09-28T10:00")
+    );
+    await setStatus([cleaned], "ready_for_pickup");
+    await setStatus([repaint], "processing");
+    await testDb
+      .update(ordersTable)
+      .set({ status: "processing" })
+      .where(eq(ordersTable.id, cleaned.orderId));
+
+    const { pickup_shelf } = await counterOf();
+    expect(pickup_shelf.orders).toBe(0);
   });
 });

@@ -336,6 +336,20 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.usersTable.id,
       optional: false,
     }),
+    items: r.many.orderPickupNoticeItemsTable(),
+  },
+
+  orderPickupNoticeItemsTable: {
+    notice: r.one.orderPickupNoticesTable({
+      from: r.orderPickupNoticeItemsTable.notice_id,
+      to: r.orderPickupNoticesTable.id,
+      optional: false,
+    }),
+    item: r.one.itemsTable({
+      from: r.orderPickupNoticeItemsTable.item_id,
+      to: r.itemsTable.id,
+      optional: false,
+    }),
   },
 
   itemImagesTable: {
