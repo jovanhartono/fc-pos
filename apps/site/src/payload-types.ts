@@ -144,8 +144,9 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    services: Service;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -154,8 +155,9 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -167,10 +169,20 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    home: Home;
+    site: Site;
+    landing: Landing;
+    'before-and-after-page': BeforeAndAfterPage;
+    'stores-page': StoresPage;
+    'links-page': LinksPage;
+    'member-page': MemberPage;
   };
   globalsSelect: {
-    home: HomeSelect<false> | HomeSelect<true>;
+    site: SiteSelect<false> | SiteSelect<true>;
+    landing: LandingSelect<false> | LandingSelect<true>;
+    'before-and-after-page': BeforeAndAfterPageSelect<false> | BeforeAndAfterPageSelect<true>;
+    'stores-page': StoresPageSelect<false> | StoresPageSelect<true>;
+    'links-page': LinksPageSelect<false> | LinksPageSelect<true>;
+    'member-page': MemberPageSelect<false> | MemberPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -203,6 +215,81 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  _order?: string | null;
+  name: string;
+  slug: string;
+  description?: string | null;
+  comparisons?:
+    | {
+        /**
+         * Only when the brand is on the Item.
+         */
+        brand?: string | null;
+        sentence?: string | null;
+        before?: (number | null) | Media;
+        after?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  _stored?: boolean | null;
+  _transforms?: UploadTransforms;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+    _stored?: boolean | null;
+  };
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -253,48 +340,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  _stored?: boolean | null;
-  _transforms?: UploadTransforms;
-  original?: {
-    filename?: string | null;
-    url?: string | null;
-    mimeType?: string | null;
-    filesize?: number | null;
-    width?: number | null;
-    height?: number | null;
-    prefix?: string | null;
-    _objectKey?: string | null;
-    _stored?: boolean | null;
-  };
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -318,12 +363,16 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'services';
+        value: number | Service;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -391,33 +440,26 @@ export interface PayloadLlmInstruction {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "services_select".
  */
-export interface UsersSelect<T extends boolean = true> {
+export interface ServicesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  description?: T;
+  comparisons?:
+    | T
+    | {
+        brand?: T;
+        sentence?: T;
+        before?: T;
+        after?: T;
+        id?: T;
+      };
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-        refreshCount?: T;
-        refreshedAt?: T;
-        label?: T;
-        type?: T;
-        metadata?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -455,6 +497,36 @@ export interface MediaSelect<T extends boolean = true> {
       };
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+        refreshCount?: T;
+        refreshedAt?: T;
+        label?: T;
+        type?: T;
+        metadata?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -514,12 +586,36 @@ export interface PayloadLlmInstructionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home".
+ * via the `definition` "site".
  */
-export interface Home {
+export interface Site {
   id: number;
-  headline: string;
-  photo?: (number | null) | Media;
+  menu?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  findStoreLabel: string;
+  whatsappLabel: string;
+  whatsappUrl: string;
+  instagramUrl: string;
+  copyright: string;
+  notOpenYetLabel: string;
+  /**
+   * Shown with drop-off booths.
+   */
+  boothSentence: string;
+  tiers?:
+    | {
+        name: string;
+        reachedAt: string;
+        pointsPercent: number;
+        birthdayReward: string;
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: {
     relationTo: 'users';
     value: number | User;
@@ -533,11 +629,479 @@ export interface Home {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home_select".
+ * via the `definition` "landing".
  */
-export interface HomeSelect<T extends boolean = true> {
+export interface Landing {
+  id: number;
+  hero: {
+    photos: (number | Media)[];
+    sentence: string;
+  };
+  beforeAndAfter: {
+    title: string;
+    intro: string;
+    comparisons?:
+      | {
+          /**
+           * A Service list entry with the same name opens this comparison.
+           */
+          service: string;
+          sentence: string;
+          before?: (number | null) | Media;
+          after?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  services: {
+    title: string;
+    /**
+     * Text before the WhatsApp link.
+     */
+    intro: string;
+    linkLabel: string;
+    groups?:
+      | {
+          title: string;
+          services?:
+            | {
+                name: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  howItWorks: {
+    title: string;
+    steps?:
+      | {
+          title: string;
+          sentence: string;
+          id?: string | null;
+        }[]
+      | null;
+    before?: (number | null) | Media;
+    after?: (number | null) | Media;
+    tagService: string;
+    message: string;
+  };
+  findStore: {
+    title: string;
+    intro: string;
+  };
+  membership: {
+    title: string;
+    intro: string;
+  };
+  track: {
+    title: string;
+    intro: string;
+    orderCodeLabel: string;
+    phoneLabel: string;
+    buttonLabel: string;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "before-and-after-page".
+ */
+export interface BeforeAndAfterPage {
+  id: number;
+  title: string;
+  intro: string;
+  closing: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stores-page".
+ */
+export interface StoresPage {
+  id: number;
+  title: string;
+  intro: string;
+  closing: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links-page".
+ */
+export interface LinksPage {
+  id: number;
+  headline: string;
+  /**
+   * The line under the WhatsApp button.
+   */
+  customerCareNote: string;
+  storesTitle: string;
+  hoursLine: string;
+  moreTitle: string;
+  moreLinks?:
+    | {
+        label: string;
+        href: string;
+        notOpenYet?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-page".
+ */
+export interface MemberPage {
+  id: number;
+  join: {
+    title: string;
+    intro: string;
+    formTitle: string;
+    formIntro: string;
+    phoneLabel: string;
+    nameLabel: string;
+    birthDateLabel: string;
+    buttonLabel: string;
+    whatsappNote: string;
+    signInNote: string;
+  };
+  rules: {
+    title: string;
+    rows?:
+      | {
+          label: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  signIn: {
+    title: string;
+    intro: string;
+    phoneLabel: string;
+    buttonLabel: string;
+    stayNote: string;
+    joinNote: string;
+  };
+  phoneCode: {
+    title: string;
+    intro: string;
+    expiryNote: string;
+    codeLabel: string;
+    triesNote: string;
+    confirmLabel: string;
+    resendLabel: string;
+    otherNumberLabel: string;
+    wrongCodeMessage: string;
+  };
+  signedIn: {
+    signedInAsLabel: string;
+    signOutLabel: string;
+    pointsLabel: string;
+    pointsExpireLabel: string;
+    tierSpendLabel: string;
+    birthdayRewardLabel: string;
+    birthdayNotYetLabel: string;
+    birthdayReadyLabel: string;
+    birthdayUsedLabel: string;
+    birthdayNeedsOrderLabel: string;
+    activityTitle: string;
+    emptyActivity: string;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site_select".
+ */
+export interface SiteSelect<T extends boolean = true> {
+  menu?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  findStoreLabel?: T;
+  whatsappLabel?: T;
+  whatsappUrl?: T;
+  instagramUrl?: T;
+  copyright?: T;
+  notOpenYetLabel?: T;
+  boothSentence?: T;
+  tiers?:
+    | T
+    | {
+        name?: T;
+        reachedAt?: T;
+        pointsPercent?: T;
+        birthdayReward?: T;
+        id?: T;
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landing_select".
+ */
+export interface LandingSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        photos?: T;
+        sentence?: T;
+      };
+  beforeAndAfter?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        comparisons?:
+          | T
+          | {
+              service?: T;
+              sentence?: T;
+              before?: T;
+              after?: T;
+              id?: T;
+            };
+      };
+  services?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        linkLabel?: T;
+        groups?:
+          | T
+          | {
+              title?: T;
+              services?:
+                | T
+                | {
+                    name?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  howItWorks?:
+    | T
+    | {
+        title?: T;
+        steps?:
+          | T
+          | {
+              title?: T;
+              sentence?: T;
+              id?: T;
+            };
+        before?: T;
+        after?: T;
+        tagService?: T;
+        message?: T;
+      };
+  findStore?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+      };
+  membership?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+      };
+  track?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        orderCodeLabel?: T;
+        phoneLabel?: T;
+        buttonLabel?: T;
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "before-and-after-page_select".
+ */
+export interface BeforeAndAfterPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  closing?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stores-page_select".
+ */
+export interface StoresPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  closing?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links-page_select".
+ */
+export interface LinksPageSelect<T extends boolean = true> {
   headline?: T;
-  photo?: T;
+  customerCareNote?: T;
+  storesTitle?: T;
+  hoursLine?: T;
+  moreTitle?: T;
+  moreLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        notOpenYet?: T;
+        id?: T;
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-page_select".
+ */
+export interface MemberPageSelect<T extends boolean = true> {
+  join?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        formTitle?: T;
+        formIntro?: T;
+        phoneLabel?: T;
+        nameLabel?: T;
+        birthDateLabel?: T;
+        buttonLabel?: T;
+        whatsappNote?: T;
+        signInNote?: T;
+      };
+  rules?:
+    | T
+    | {
+        title?: T;
+        rows?:
+          | T
+          | {
+              label?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  signIn?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        phoneLabel?: T;
+        buttonLabel?: T;
+        stayNote?: T;
+        joinNote?: T;
+      };
+  phoneCode?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        expiryNote?: T;
+        codeLabel?: T;
+        triesNote?: T;
+        confirmLabel?: T;
+        resendLabel?: T;
+        otherNumberLabel?: T;
+        wrongCodeMessage?: T;
+      };
+  signedIn?:
+    | T
+    | {
+        signedInAsLabel?: T;
+        signOutLabel?: T;
+        pointsLabel?: T;
+        pointsExpireLabel?: T;
+        tierSpendLabel?: T;
+        birthdayRewardLabel?: T;
+        birthdayNotYetLabel?: T;
+        birthdayReadyLabel?: T;
+        birthdayUsedLabel?: T;
+        birthdayNeedsOrderLabel?: T;
+        activityTitle?: T;
+        emptyActivity?: T;
+      };
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -571,7 +1135,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'users' | 'media';
+    relatedCollection: 'services' | 'media' | 'users';
     where?:
       | {
           [k: string]: unknown;
@@ -593,7 +1157,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('users' | 'media')[] | null;
+    excludedCollections?: ('services' | 'media' | 'users')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
