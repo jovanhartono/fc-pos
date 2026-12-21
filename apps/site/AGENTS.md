@@ -24,6 +24,9 @@ Runs on port 3000, reading `.env` (see `.env.example`; the storage lines are the
 
 ## Pages
 
+- `/` (landing), `/before-and-after`, `/services/<slug>` (one Service's pairs, the old site's address), `/stores`, `/links` (no header or footer) and `/sitemap.xml`; any other address gets the site's 404.
+- Pages showing Stores are cached at Vercel's edge for 5 minutes (`STORE_PAGE_CACHE_HEADERS`), and the site keeps the POS's Store list in memory as long: an admin's change to a Store's Opening hours, Maps link or Active switch shows within about 10 minutes.
+- Payload makes a 640px and a 1280px copy of every uploaded photo. `bun scripts/make-photo-variants.ts` makes them for photos uploaded before; running it again changes nothing.
 - Pure white, neutral greys. No cream, beige or warm off-white anywhere.
 - The real logo (`docs/mockups/website/logo.webp`), never the name set as a wordmark.
 - Never show Store codes (CR6, FGS…): they are internal. No prices. English only.
