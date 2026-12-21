@@ -23,7 +23,7 @@ A change is done when the last three pass from the repo root. The pre-commit hoo
 
 ## Environment Variables
 
-Every server variable, what it does and what unset means, is in `packages/server/.env.example`; the laptop-only `DATABASE_URL_DEV` / `DATABASE_URL_PROD` are there too. Production, Preview and Development each set their own `DATABASE_URL` and `STORAGE_PREFIX`, which must agree (see Deployment Regions).
+Server variables, including the laptop-only `DATABASE_URL_DEV` / `DATABASE_URL_PROD`, are in `packages/server/.env.example`.
 
 Each gateway dashboard's notification URL is `https://pos.fresclean.id/api/webhooks/payments/midtrans` or `…/doku`. DOKU takes the same URL twice: Settings → HTTP Notification (Checkout) and the QRIS Notify URL (SNAP QRIS).
 
