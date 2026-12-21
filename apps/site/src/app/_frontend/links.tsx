@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { TextLink } from "@/components/ui/text-link";
 import { useEntrances } from "@/hooks/use-entrances";
 import {
-  fetchActiveStores,
+  fetchActiveStoresOrNone,
   STORE_PAGE_CACHE_HEADERS,
 } from "@/lib/active-stores";
 import { cn } from "@/lib/cn";
@@ -19,7 +19,7 @@ import { payloadClient } from "@/lib/payload";
 const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();
   const [stores, page] = await Promise.all([
-    fetchActiveStores(),
+    fetchActiveStoresOrNone(),
     payload.findGlobal({ slug: "links-page", depth: 0 }),
   ]);
   return {

@@ -35,11 +35,22 @@ export default buildConfig({
       sharpTransformer({
         collections: {
           media: {
+            // Format set per copy: set here for the collection, it would
+            // re-encode the uploaded original too.
             variants: [
-              { name: "small", width: 640, withoutEnlargement: true },
-              { name: "large", width: 1280, withoutEnlargement: true },
+              {
+                formatOptions: { format: "webp", options: { quality: 82 } },
+                name: "small",
+                width: 640,
+                withoutEnlargement: true,
+              },
+              {
+                formatOptions: { format: "webp", options: { quality: 82 } },
+                name: "large",
+                width: 1280,
+                withoutEnlargement: true,
+              },
             ],
-            formatOptions: { format: "webp", options: { quality: 82 } },
           },
         },
       }),

@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Comparison, Photo } from "@/components/comparisons/comparison";
 import { toPhoto } from "@/components/comparisons/comparison";
 import { toStorePlace } from "@/components/stores/store-place";
-import { fetchActiveStores } from "@/lib/active-stores";
+import { fetchActiveStoresOrNone } from "@/lib/active-stores";
 import { payloadClient } from "@/lib/payload";
 
 const isPhoto = (photo: Photo | null): photo is Photo => photo !== null;
@@ -13,7 +13,7 @@ export const getLanding = createServerFn({ method: "GET" }).handler(
     const payload = await payloadClient();
     const [landing, stores] = await Promise.all([
       payload.findGlobal({ slug: "landing", depth: 1 }),
-      fetchActiveStores(),
+      fetchActiveStoresOrNone(),
     ]);
     const { beforeAndAfter, findStore, hero, howItWorks, membership, track } =
       landing;
