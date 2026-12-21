@@ -108,6 +108,67 @@
   }
 }
 
+/* The before-and-after wipe. --p runs 0 (before) to 1 (after); --f is the
+   width of the soft edge where the two photos blend. */
+@layer components {
+  .pass {
+    --f: 0.24;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pass-layer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(100% * (1 + var(--f)));
+  }
+
+  .pass-layer > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / (1 + var(--f)));
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .pass-moving .pass-layer,
+  .pass-moving .pass-layer > * {
+    will-change: transform;
+  }
+
+  .pass-after {
+    left: 0;
+    transform: translateX(calc((var(--p) - 1) * 100%));
+    mask-image: linear-gradient(
+      90deg,
+      #000 calc(100% / (1 + var(--f))),
+      transparent 100%
+    );
+  }
+
+  .pass-after > * {
+    transform: translateX(calc((1 - var(--p)) * (1 + var(--f)) * 100%));
+  }
+
+  .pass-before {
+    left: calc(var(--f) * -100%);
+    transform: translateX(calc(var(--p) * 100%));
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 calc(var(--f) / (1 + var(--f)) * 100%)
+    );
+  }
+
+  .pass-before > * {
+    transform: translateX(calc((var(--f) - var(--p) * (1 + var(--f))) * 100%));
+  }
+}
+
 /* A details row opens by growing to its content's height. */
 .grow-open::details-content {
   block-size: 0;

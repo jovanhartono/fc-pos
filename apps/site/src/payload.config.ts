@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { s3Storage } from "@payloadcms/storage-s3";
+import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig } from "payload";
 
 import { Media } from "./collections/media";
@@ -27,6 +28,23 @@ export default buildConfig({
   },
   // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
+  // A comparison tile needs a 640px photo, not the 2160px original a phone on
+  // mobile data would otherwise pull twice per tile.
+  upload: {
+    transformers: [
+      sharpTransformer({
+        collections: {
+          media: {
+            variants: [
+              { name: "small", width: 640, withoutEnlargement: true },
+              { name: "large", width: 1280, withoutEnlargement: true },
+            ],
+            formatOptions: { format: "webp", options: { quality: 82 } },
+          },
+        },
+      }),
+    ],
+  },
   collections: [Services, Media, Users],
   globals: [
     Site,

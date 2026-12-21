@@ -1,5 +1,4 @@
 import { useGSAP } from "@gsap/react";
-import { useLocation } from "@tanstack/react-router";
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,8 +11,6 @@ interface SmoothScrollProps {
 }
 
 export const SmoothScroll = ({ children }: SmoothScrollProps) => {
-  const { pathname } = useLocation();
-
   useGSAP(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
@@ -23,10 +20,6 @@ export const SmoothScroll = ({ children }: SmoothScrollProps) => {
     history.scrollRestoration = "manual";
     scrollTo(0, 0);
     ScrollSmoother.create({ smooth: 0.5 });
-  });
-
-  useGSAP(() => ScrollSmoother.get()?.scrollTo(0), {
-    dependencies: [pathname],
   });
 
   return (

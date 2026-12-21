@@ -22,6 +22,7 @@
         "@payloadcms/graphql": "4.0.0-beta.12",
         "@payloadcms/storage-s3": "4.0.0-beta.12",
         "@payloadcms/tanstack-start": "4.0.0-beta.12",
+        "@payloadcms/transformer-sharp": "4.0.0-beta.12",
         "@payloadcms/ui": "4.0.0-beta.12",
         "@tailwindcss/vite": "^4.3.3",
         "@tanstack/react-router": "^1.170.46",
@@ -749,6 +750,8 @@
     "@payloadcms/storage-s3": ["@payloadcms/storage-s3@4.0.0-beta.12", "", { "dependencies": { "@aws-sdk/client-s3": "^3.614.0", "@aws-sdk/lib-storage": "^3.614.0", "@aws-sdk/s3-request-presigner": "^3.614.0", "@payloadcms/plugin-cloud-storage": "4.0.0-beta.12" }, "peerDependencies": { "payload": "4.0.0-beta.12" } }, "sha512-69Z0zSpBxwXW3RCCHw7x6KoNvpjjoND682R97r8E2NDAuK6ZwOUg45+vUiZ1CjHn/0Fk9y9LvvHRAueTT5aJ7Q=="],
 
     "@payloadcms/tanstack-start": ["@payloadcms/tanstack-start@4.0.0-beta.12", "", { "dependencies": { "@payloadcms/graphql": "4.0.0-beta.12", "@payloadcms/translations": "4.0.0-beta.12", "@payloadcms/ui": "4.0.0-beta.12", "graphql-http": "1.22.4", "qs-esm": "^7.0.2" }, "peerDependencies": { "@tanstack/react-router": "^1.170.44", "@tanstack/react-start": "^1.169.1", "@vitejs/plugin-react": "^6.0.0", "@vitejs/plugin-rsc": "^0.5.38", "graphql": "^16.8.1", "payload": "4.0.0-beta.12", "react": "^19.3.1", "react-dom": "^19.3.1", "vite": ">=8.0.0" }, "optionalPeers": ["@vitejs/plugin-react", "@vitejs/plugin-rsc", "vite"] }, "sha512-BbHz1omAHEZFWSCMOtm2Kt7TwErVxVsTEyY8XmLBNhES0OsYv2FUeFh7HHOwjAFhd+A5RMBGfPMA6nLhQSpNLg=="],
+
+    "@payloadcms/transformer-sharp": ["@payloadcms/transformer-sharp@4.0.0-beta.12", "", { "dependencies": { "sharp": "0.35.5" }, "peerDependencies": { "payload": "4.0.0-beta.12" } }, "sha512-VAQ61yxxIlzUkjeJnhMN7PJlRocjujGP8fiqD01EJ+IYX8W6uaUkGaZnck8Ar1bBC8Gq1ywxBSrg+nSrTzd3yA=="],
 
     "@payloadcms/translations": ["@payloadcms/translations@4.0.0-beta.12", "", { "dependencies": { "date-fns": "4.4.0" } }, "sha512-vllWIHcUoNZzd1i6ctMFbKktc2+9MDUMNLoNB1HkRKHEcW/zzRP4trD+ZFjfKwhX3MHrRIHeAskvvZRPcRfYgA=="],
 
