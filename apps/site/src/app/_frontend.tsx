@@ -2,9 +2,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
-import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { payloadClient } from "@/lib/payload";
 
 import siteCss from "@/styles/site.css?url";
@@ -32,23 +29,8 @@ const getSite = createServerFn({ method: "GET" }).handler(async () => {
   };
 });
 
-const FrontendLayout = () => {
-  const site = Route.useLoaderData();
-  return (
-    <SmoothScroll>
-      <SiteHeader menu={site.menu} />
-      <Outlet />
-      <SiteFooter
-        copyright={site.copyright}
-        instagramUrl={site.instagramUrl}
-        whatsappUrl={site.whatsappUrl}
-      />
-    </SmoothScroll>
-  );
-};
-
 export const Route = createFileRoute("/_frontend")({
-  component: FrontendLayout,
+  component: Outlet,
   // The site's pages share one stylesheet; Payload's admin never loads it.
   head: () => ({
     links: [

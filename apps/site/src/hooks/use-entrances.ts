@@ -8,14 +8,44 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 const ENTER_AT = "top 86%";
 
+const isOnScreen = (target: HTMLElement) =>
+  target.getBoundingClientRect().top < innerHeight;
+
+interface EntranceOptions {
+  // The link page rises only on its first screen; the rest is simply there.
+  isFirstScreenOnly?: boolean;
+}
+
 // Each `data-enter` element plays once as it scrolls in: "heading" lifts its
 // words out of masks, "children" rises item by item, anything else rises whole.
-export const useEntrances = (scope: RefObject<HTMLElement | null>) => {
+export const useEntrances = (
+  scope: RefObject<HTMLElement | null>,
+  { isFirstScreenOnly = false }: EntranceOptions = {}
+) => {
   useGSAP(
     () => {
       const targets = gsap.utils.toArray<HTMLElement>("[data-enter]");
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(targets, { autoAlpha: 1 });
+        return;
+      }
+      if (isFirstScreenOnly) {
+        gsap.set(
+          targets.filter((target) => !isOnScreen(target)),
+          { autoAlpha: 1 }
+        );
+        gsap.fromTo(
+          targets.filter(isOnScreen),
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            clearProps: "transform",
+            duration: 0.7,
+            ease: "power2.out",
+            stagger: 0.06,
+            y: 0,
+          }
+        );
         return;
       }
       for (const target of targets) {

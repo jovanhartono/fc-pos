@@ -30,7 +30,7 @@ const HomePage = () => {
   );
 };
 
-export const Route = createFileRoute("/_frontend/")({
+export const Route = createFileRoute("/_frontend/_site/")({
   component: HomePage,
   head: () => ({ meta: [{ title: "Fresclean" }] }),
   loader: () => getHome(),

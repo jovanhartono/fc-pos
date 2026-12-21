@@ -6,31 +6,12 @@ import { ClosingHelp } from "@/components/site/closing-help";
 import { PageHead } from "@/components/site/page-head";
 import { StoreFinder } from "@/components/stores/store-finder";
 import { toStorePlace } from "@/components/stores/store-place";
-import type { PublicStore } from "@/components/stores/store-place";
 import { useEntrances } from "@/hooks/use-entrances";
+import {
+  fetchActiveStores,
+  STORE_PAGE_CACHE_HEADERS,
+} from "@/lib/active-stores";
 import { payloadClient } from "@/lib/payload";
-
-interface GetPublicStoresResponse {
-  data: PublicStore[];
-}
-
-// Stores change a few times a year. Reusing the list keeps a busy Stores page
-// under the POS's 60-a-minute limit, which counts all site visitors as one caller.
-const STORES_KEPT_FOR_MS = 5 * 60 * 1000;
-let kept: { at: number; stores: PublicStore[] } | undefined;
-
-const fetchActiveStores = async () => {
-  if (kept && Date.now() - kept.at < STORES_KEPT_FOR_MS) {
-    return kept.stores;
-  }
-  const response = await fetch(`${process.env.POS_API_URL}/api/public/stores`);
-  if (!response.ok) {
-    throw new Error(`POS answered ${response.status} for Stores`);
-  }
-  const body = (await response.json()) as GetPublicStoresResponse;
-  kept = { at: Date.now(), stores: body.data };
-  return body.data;
-};
 
 const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();
@@ -78,13 +59,9 @@ const StoresPage = () => {
   );
 };
 
-export const Route = createFileRoute("/_frontend/stores")({
+export const Route = createFileRoute("/_frontend/_site/stores")({
   component: StoresPage,
   head: () => ({ meta: [{ title: "Find a Store · Fresclean" }] }),
-  // Like a Next.js page with revalidate: Vercel's edge answers repeat visits
-  // for 5 minutes, so most of them never reach the POS.
-  headers: () => ({
-    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-  }),
+  headers: () => STORE_PAGE_CACHE_HEADERS,
   loader: () => getStoresPage(),
 });
