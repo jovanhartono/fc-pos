@@ -23,7 +23,9 @@ export interface ServicePick {
   slug: string;
 }
 
-const toPhoto = (media: number | Media | null | undefined): Photo | null => {
+export const toPhoto = (
+  media: number | Media | null | undefined
+): Photo | null => {
   if (!(media && typeof media === "object" && media.url)) {
     return null;
   }

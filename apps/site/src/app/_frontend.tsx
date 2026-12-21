@@ -8,7 +8,11 @@ import siteCss from "@/styles/site.css?url";
 
 const getSite = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();
-  const site = await payload.findGlobal({ slug: "site", depth: 0 });
+  const [site, { hero }] = await Promise.all([
+    payload.findGlobal({ slug: "site", depth: 0 }),
+    payload.findGlobal({ slug: "landing", depth: 1, select: { hero: true } }),
+  ]);
+  const sharePhoto = hero.photos?.[0];
   return {
     boothSentence: site.boothSentence,
     copyright: site.copyright,
@@ -16,6 +20,10 @@ const getSite = createServerFn({ method: "GET" }).handler(async () => {
     instagramUrl: site.instagramUrl,
     menu: (site.menu ?? []).map(({ href, label }) => ({ href, label })),
     notOpenYetLabel: site.notOpenYetLabel,
+    shareImageUrl:
+      typeof sharePhoto === "object"
+        ? (sharePhoto.variants?.large?.url ?? sharePhoto.url ?? null)
+        : null,
     tiers: (site.tiers ?? []).map(
       ({ birthdayReward, name, pointsPercent, reachedAt }) => ({
         birthdayReward,
@@ -31,8 +39,17 @@ const getSite = createServerFn({ method: "GET" }).handler(async () => {
 
 export const Route = createFileRoute("/_frontend")({
   component: Outlet,
+  loader: () => getSite(),
   // The site's pages share one stylesheet; Payload's admin never loads it.
-  head: () => ({
+  head: ({ loaderData }) => ({
+    meta: [
+      { content: "Fresclean", property: "og:site_name" },
+      { content: "website", property: "og:type" },
+      { content: "summary_large_image", name: "twitter:card" },
+      ...(loaderData?.shareImageUrl
+        ? [{ content: loaderData.shareImageUrl, property: "og:image" }]
+        : []),
+    ],
     links: [
       { rel: "stylesheet", href: siteCss },
       {
@@ -45,5 +62,4 @@ export const Route = createFileRoute("/_frontend")({
     ],
     scripts: [{ children: 'document.documentElement.classList.add("js")' }],
   }),
-  loader: () => getSite(),
 });

@@ -6,9 +6,18 @@ import type { Comparison } from "@/components/comparisons/comparison";
 import { ComparisonBar } from "@/components/comparisons/comparison-bar";
 import { ComparisonPhotos } from "@/components/comparisons/comparison-photos";
 import { useWipe, wipeFromPointer } from "@/hooks/use-wipe";
+import { cn } from "@/lib/cn";
 
 interface LeadComparisonProps {
-  comparison: Comparison;
+  className: string;
+  comparisons: Comparison[];
+  isFirstScreen?: boolean;
+  // Given, it plays once to after and calls this to move on to the next one.
+  onPlayed?: () => void;
+  photoClassName?: string;
+  shown: number;
+  sizes: string;
+  wordClassName: string;
 }
 
 const KEY_STEPS: Record<string, (p: number) => number> = {
@@ -20,9 +29,18 @@ const KEY_STEPS: Record<string, (p: number) => number> = {
   Home: () => 0,
 };
 
-// Plays from before to after and back while it is on screen and nobody is
-// steering it; a mouse, a finger or the arrow keys take over until they let go.
-export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
+// Plays from before to after while it is on screen and nobody is steering it;
+// a mouse, a finger or the arrow keys take over until they let go.
+export const LeadComparison = ({
+  className,
+  comparisons,
+  isFirstScreen = false,
+  onPlayed,
+  photoClassName,
+  shown,
+  sizes,
+  wordClassName,
+}: LeadComparisonProps) => {
   const wipeRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const { go, paint, state } = useWipe(wipeRef, 0.5, (p) => {
@@ -30,6 +48,10 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
     stack?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
     stack?.setAttribute("aria-valuetext", p > 0.5 ? "After" : "Before");
   });
+  // The on-screen watcher starts the loop long after this render; it must
+  // move on from the Service shown then, not the one shown at first.
+  const onPlayedRef = useRef(onPlayed);
+  onPlayedRef.current = onPlayed;
   const loop = useRef<gsap.core.Timeline | null>(null);
   const isInView = useRef(false);
   const isSteering = useRef(false);
@@ -50,13 +72,19 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
     const sweep = { duration: 1.8, ease: "power2.inOut", onUpdate: paint };
     loop.current = gsap
       .timeline()
-      .to(state.current, { ...sweep, duration: 0.6, overwrite: true, p: 0 })
-      .add(
-        gsap
-          .timeline({ delay: 0.5, repeat: -1, repeatDelay: 1.2 })
-          .to(state.current, { ...sweep, p: 1 })
-          .to(state.current, { ...sweep, p: 0 }, "+=1.6")
-      );
+      .to(state.current, { ...sweep, duration: 0.6, overwrite: true, p: 0 });
+    if (onPlayedRef.current) {
+      loop.current
+        .to(state.current, { ...sweep, delay: 0.5, p: 1 })
+        .call(() => onPlayedRef.current?.(), undefined, "+=1.6");
+      return true;
+    }
+    loop.current.add(
+      gsap
+        .timeline({ delay: 0.5, repeat: -1, repeatDelay: 1.2 })
+        .to(state.current, { ...sweep, p: 1 })
+        .to(state.current, { ...sweep, p: 0 }, "+=1.6")
+    );
     return true;
   };
 
@@ -82,7 +110,7 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
     if (!startLoop()) {
       go(0.5, 1.1);
     }
-  }, [comparison.id]);
+  }, [comparisons[shown]?.id]);
 
   useEffect(() => {
     const stack = stackRef.current;
@@ -124,7 +152,7 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={50}
-        className="desk:aspect-[16/10] relative aspect-square cursor-ew-resize touch-pan-y"
+        className={cn("relative cursor-ew-resize touch-pan-y", className)}
         onKeyDown={handleKeyDown}
         onPointerCancel={(event) => {
           isDragging.current = false;
@@ -166,12 +194,20 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
         role="slider"
         tabIndex={0}
       >
-        <ComparisonPhotos
-          className="absolute inset-0"
-          comparison={comparison}
-          isFirstScreen
-          sizes="(min-width: 861px) 56vw, 100vw"
-        />
+        {comparisons.map((comparison, index) => (
+          <ComparisonPhotos
+            aria-hidden={index === shown ? undefined : true}
+            className={cn(
+              "absolute inset-0 transition-[opacity,visibility] duration-500 motion-reduce:transition-none",
+              index === shown ? "visible opacity-100" : "invisible opacity-0"
+            )}
+            comparison={comparison}
+            isFirstScreen={isFirstScreen && index === shown}
+            key={comparison.id}
+            photoClassName={photoClassName}
+            sizes={sizes}
+          />
+        ))}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -186,7 +222,7 @@ export const LeadComparison = ({ comparison }: LeadComparisonProps) => {
           go(p, 0.9);
           release(4000);
         }}
-        wordClassName="py-1.5 text-[26px] desk:text-[34px]"
+        wordClassName={wordClassName}
       />
     </div>
   );

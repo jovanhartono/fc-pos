@@ -19,7 +19,45 @@ export const SmoothScroll = ({ children }: SmoothScrollProps) => {
     // as it is, so the lower sections never appeared. Each load starts at the top.
     history.scrollRestoration = "manual";
     scrollTo(0, 0);
-    ScrollSmoother.create({ smooth: 0.5 });
+    const smoother = ScrollSmoother.create({ smooth: 0.5 });
+
+    // The menu's Track your Order (/#track) lands on its section, from the
+    // landing itself or from another page.
+    const sectionOf = (hash: string) =>
+      hash
+        ? document.querySelector<HTMLElement>(
+            `#${CSS.escape(decodeURIComponent(hash.slice(1)))}`
+          )
+        : null;
+    const arrival = sectionOf(location.hash);
+    const land = () => {
+      ScrollTrigger.refresh();
+      smoother.scrollTo(arrival, false, "top 48px");
+    };
+    if (arrival) {
+      if (document.readyState === "complete") {
+        requestAnimationFrame(land);
+      } else {
+        addEventListener("load", land, { once: true });
+      }
+    }
+    const handleClick = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link || link.pathname !== location.pathname) {
+        return;
+      }
+      const section = sectionOf(link.hash);
+      if (section) {
+        event.preventDefault();
+        smoother.scrollTo(section, true, "top 48px");
+      }
+    };
+    document.addEventListener("click", handleClick);
+    return () => {
+      removeEventListener("load", land);
+      document.removeEventListener("click", handleClick);
+    };
   });
 
   return (

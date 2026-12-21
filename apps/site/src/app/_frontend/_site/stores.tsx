@@ -11,6 +11,7 @@ import {
   fetchActiveStores,
   STORE_PAGE_CACHE_HEADERS,
 } from "@/lib/active-stores";
+import { pageMeta } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
@@ -61,7 +62,12 @@ const StoresPage = () => {
 
 export const Route = createFileRoute("/_frontend/_site/stores")({
   component: StoresPage,
-  head: () => ({ meta: [{ title: "Find a Store · Fresclean" }] }),
-  headers: () => STORE_PAGE_CACHE_HEADERS,
   loader: () => getStoresPage(),
+  head: ({ loaderData }) => ({
+    meta: pageMeta({
+      description: loaderData?.intro,
+      title: "Find a Store · Fresclean",
+    }),
+  }),
+  headers: () => STORE_PAGE_CACHE_HEADERS,
 });

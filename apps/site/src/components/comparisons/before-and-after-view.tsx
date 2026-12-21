@@ -96,7 +96,14 @@ export const BeforeAndAfterView = ({
           <>
             <div className="desk:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] desk:gap-x-(--gap) desk:gap-y-8 mt-8 grid items-end gap-7">
               <div data-enter>
-                <LeadComparison comparison={lead} />
+                <LeadComparison
+                  className="desk:aspect-[16/10] aspect-square"
+                  comparisons={[lead]}
+                  isFirstScreen
+                  shown={0}
+                  sizes="(min-width: 861px) 56vw, 100vw"
+                  wordClassName="py-1.5 text-[26px] desk:text-[34px]"
+                />
               </div>
               <div
                 className="border-line desk:mb-[70px] border-t pt-6"

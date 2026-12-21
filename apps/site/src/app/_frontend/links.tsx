@@ -13,6 +13,7 @@ import {
   STORE_PAGE_CACHE_HEADERS,
 } from "@/lib/active-stores";
 import { cn } from "@/lib/cn";
+import { pageMeta } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
@@ -240,7 +241,12 @@ const LinksPage = () => {
 
 export const Route = createFileRoute("/_frontend/links")({
   component: LinksPage,
-  head: () => ({ meta: [{ title: "Links · Fresclean" }] }),
-  headers: () => STORE_PAGE_CACHE_HEADERS,
   loader: () => getLinksPage(),
+  head: ({ loaderData }) => ({
+    meta: pageMeta({
+      description: loaderData?.headline,
+      title: "Links · Fresclean",
+    }),
+  }),
+  headers: () => STORE_PAGE_CACHE_HEADERS,
 });

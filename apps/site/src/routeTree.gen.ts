@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './app/__root'
 import { Route as FrontendRouteImport } from './app/_frontend'
 import { Route as PayloadRouteImport } from './app/_payload'
+import { Route as SitemapDotxmlRouteImport } from './app/sitemap[.]xml'
 import { Route as FrontendSiteRouteImport } from './app/_frontend/_site'
 import { Route as FrontendLinksRouteImport } from './app/_frontend/links'
 import { Route as FrontendSiteIndexRouteImport } from './app/_frontend/_site/index'
+import { Route as FrontendSiteSplatRouteImport } from './app/_frontend/_site/$'
 import { Route as FrontendSiteBeforeAndAfterRouteImport } from './app/_frontend/_site/before-and-after'
 import { Route as FrontendSiteStoresRouteImport } from './app/_frontend/_site/stores'
 import { Route as PayloadAdminIndexRouteImport } from './app/_payload/admin.index'
@@ -29,6 +31,11 @@ const PayloadRoute = PayloadRouteImport.update({
   id: '/_payload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FrontendSiteRoute = FrontendSiteRouteImport.update({
   id: '/_site',
   getParentRoute: () => FrontendRoute,
@@ -41,6 +48,11 @@ const FrontendLinksRoute = FrontendLinksRouteImport.update({
 const FrontendSiteIndexRoute = FrontendSiteIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => FrontendSiteRoute,
+} as any)
+const FrontendSiteSplatRoute = FrontendSiteSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => FrontendSiteRoute,
 } as any)
 const FrontendSiteBeforeAndAfterRoute =
@@ -78,7 +90,9 @@ const FrontendSiteServicesSlugRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof FrontendSiteIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
+  '/$': typeof FrontendSiteSplatRoute
   '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -88,7 +102,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof FrontendSiteIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
+  '/$': typeof FrontendSiteSplatRoute
   '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -100,8 +116,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_frontend': typeof FrontendRouteWithChildren
   '/_payload': typeof PayloadRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_frontend/_site': typeof FrontendSiteRouteWithChildren
   '/_frontend/links': typeof FrontendLinksRoute
+  '/_frontend/_site/$': typeof FrontendSiteSplatRoute
   '/_frontend/_site/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/_frontend/_site/stores': typeof FrontendSiteStoresRoute
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
@@ -114,7 +132,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sitemap.xml'
     | '/links'
+    | '/$'
     | '/before-and-after'
     | '/stores'
     | '/admin/$'
@@ -124,7 +144,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sitemap.xml'
     | '/links'
+    | '/$'
     | '/before-and-after'
     | '/stores'
     | '/admin/$'
@@ -135,8 +157,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_frontend'
     | '/_payload'
+    | '/sitemap.xml'
     | '/_frontend/_site'
     | '/_frontend/links'
+    | '/_frontend/_site/$'
     | '/_frontend/_site/before-and-after'
     | '/_frontend/_site/stores'
     | '/_payload/admin/$'
@@ -149,6 +173,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   FrontendRoute: typeof FrontendRouteWithChildren
   PayloadRoute: typeof PayloadRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,6 +190,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof PayloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_frontend/_site': {
@@ -186,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof FrontendSiteIndexRouteImport
+      parentRoute: typeof FrontendSiteRoute
+    }
+    '/_frontend/_site/$': {
+      id: '/_frontend/_site/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof FrontendSiteSplatRouteImport
       parentRoute: typeof FrontendSiteRoute
     }
     '/_frontend/_site/before-and-after': {
@@ -234,6 +273,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface FrontendSiteRouteChildren {
+  FrontendSiteSplatRoute: typeof FrontendSiteSplatRoute
   FrontendSiteBeforeAndAfterRoute: typeof FrontendSiteBeforeAndAfterRoute
   FrontendSiteStoresRoute: typeof FrontendSiteStoresRoute
   FrontendSiteIndexRoute: typeof FrontendSiteIndexRoute
@@ -241,6 +281,7 @@ interface FrontendSiteRouteChildren {
 }
 
 const FrontendSiteRouteChildren: FrontendSiteRouteChildren = {
+  FrontendSiteSplatRoute: FrontendSiteSplatRoute,
   FrontendSiteBeforeAndAfterRoute: FrontendSiteBeforeAndAfterRoute,
   FrontendSiteStoresRoute: FrontendSiteStoresRoute,
   FrontendSiteIndexRoute: FrontendSiteIndexRoute,
@@ -283,6 +324,7 @@ const PayloadRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   FrontendRoute: FrontendRouteWithChildren,
   PayloadRoute: PayloadRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
