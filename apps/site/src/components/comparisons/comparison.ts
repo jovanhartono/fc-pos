@@ -47,25 +47,43 @@ export const toPhoto = (
   };
 };
 
+interface ComparisonEntry {
+  after?: number | Media | null;
+  before?: number | Media | null;
+  sentence?: string | null;
+}
+
+// A pair missing either photo is left out.
+export const toComparison = (
+  { after, before, sentence }: ComparisonEntry,
+  details: Pick<Comparison, "brand" | "id" | "serviceName">
+): Comparison[] => {
+  const beforePhoto = toPhoto(before);
+  const afterPhoto = toPhoto(after);
+  if (!(beforePhoto && afterPhoto)) {
+    return [];
+  }
+  return [
+    {
+      ...details,
+      after: afterPhoto,
+      before: beforePhoto,
+      sentence: sentence ?? null,
+    },
+  ];
+};
+
 export const toComparisons = (
   service: Pick<Service, "comparisons" | "name" | "slug">
 ): Comparison[] =>
   (service.comparisons ?? []).flatMap((comparison, index) => {
-    const before = toPhoto(comparison.before);
-    const after = toPhoto(comparison.after);
-    if (!(before && after)) {
-      return [];
-    }
     // The old site filled most brands with the Service's own name; saying it twice tells nobody anything.
     const brand = comparison.brand?.trim();
     const isRealBrand =
       brand && brand.toLowerCase() !== service.name.toLowerCase();
-    return {
-      after,
-      before,
+    return toComparison(comparison, {
       brand: isRealBrand ? brand : null,
       id: comparison.id ?? `${service.slug}-${index}`,
-      sentence: comparison.sentence ?? null,
       serviceName: service.name,
-    };
+    });
   });

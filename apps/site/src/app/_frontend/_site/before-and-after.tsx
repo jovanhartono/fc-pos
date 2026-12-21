@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { BeforeAndAfterView } from "@/components/comparisons/before-and-after-view";
 import { getBeforeAndAfter } from "@/lib/before-and-after";
-import { pageMeta } from "@/lib/page-meta";
+import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
 
 const BeforeAndAfterPage = () => {
   const page = Route.useLoaderData();
@@ -18,4 +18,5 @@ export const Route = createFileRoute("/_frontend/_site/before-and-after")({
       title: "Before and after · Fresclean",
     }),
   }),
+  headers: () => PAGE_CACHE_HEADERS,
 });

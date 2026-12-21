@@ -4,6 +4,8 @@ import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { ReactNode } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother);
 
 interface SmoothScrollProps {
@@ -12,7 +14,7 @@ interface SmoothScrollProps {
 
 export const SmoothScroll = ({ children }: SmoothScrollProps) => {
   useGSAP(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       return;
     }
     // On a phone, reloading half way down put every entrance twice as far down

@@ -6,6 +6,7 @@ import { useRef } from "react";
 import type { Photo } from "@/components/comparisons/comparison";
 import { SectionHead } from "@/components/site/section-head";
 import { WHATSAPP_PATH } from "@/components/site/site-footer";
+import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -34,7 +35,7 @@ export const HowItWorks = ({
 
   useGSAP(
     () => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         return;
       }
       const stage =

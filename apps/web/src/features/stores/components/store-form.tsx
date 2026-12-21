@@ -36,11 +36,6 @@ const defaultForm: StoreFormState = {
   closes_at: "",
 };
 
-// Safari on iPhone sizes the native picker to its own text and runs it past
-// the sheet's edge.
-const TIME_INPUT_CLASS =
-  "appearance-none dark:scheme-dark [&::-webkit-date-and-time-value]:text-left";
-
 interface StoreFormProps {
   defaultValues?: StoreFormState;
   handleOnSubmit: (values: StoreFormState) => Promise<void> | void;
@@ -237,7 +232,6 @@ export const StoreForm = ({
                 value={field.value ?? ""}
                 id="store-opens-at"
                 type="time"
-                className={TIME_INPUT_CLASS}
                 aria-invalid={fieldState.invalid}
                 disabled={isSubmitting}
               />
@@ -256,7 +250,6 @@ export const StoreForm = ({
                 value={field.value ?? ""}
                 id="store-closes-at"
                 type="time"
-                className={TIME_INPUT_CLASS}
                 aria-invalid={fieldState.invalid}
                 disabled={isSubmitting}
               />

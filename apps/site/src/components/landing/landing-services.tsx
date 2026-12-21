@@ -6,6 +6,7 @@ import { useRef } from "react";
 
 import { SectionHead } from "@/components/site/section-head";
 import { TextLink } from "@/components/ui/text-link";
+import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -35,7 +36,7 @@ export const LandingServices = ({
   // Each name goes from faint to full as its group passes up the screen.
   useGSAP(
     () => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         return;
       }
       for (const group of gsap.utils.toArray<HTMLElement>("[data-group]")) {

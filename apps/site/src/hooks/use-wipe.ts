@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { useRef } from "react";
 import type { RefObject } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 gsap.registerPlugin(useGSAP);
 
 // Puts the middle of the soft edge under the pointer.
@@ -37,7 +39,7 @@ export const useWipe = (
 
   const go = contextSafe((to: number, duration = 0.5) => {
     const p = Math.min(1, Math.max(0, to));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       state.current.p = p;
       paint();
       return;

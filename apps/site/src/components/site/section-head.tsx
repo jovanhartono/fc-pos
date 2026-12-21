@@ -2,22 +2,29 @@ import type { ReactNode } from "react";
 
 interface SectionHeadProps {
   above?: ReactNode;
+  as?: "h1" | "h2";
   id: string;
   intro?: ReactNode;
   title: string;
 }
 
-export const SectionHead = ({ above, id, intro, title }: SectionHeadProps) => (
+export const SectionHead = ({
+  above,
+  as: Heading = "h2",
+  id,
+  intro,
+  title,
+}: SectionHeadProps) => (
   <div className="desk:mb-[72px] desk:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] mb-10 grid items-end gap-x-(--gap) gap-y-5">
     <div>
       {above}
-      <h2
+      <Heading
         className="text-[clamp(40px,6.2vw,84px)] leading-none font-light tracking-[-0.045em]"
         data-enter="heading"
         id={id}
       >
         {title}
-      </h2>
+      </Heading>
     </div>
     {intro && (
       <p

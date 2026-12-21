@@ -15,7 +15,8 @@ export const fetchActiveStores = async () => {
   }
   try {
     const response = await fetch(
-      `${process.env.POS_API_URL}/api/public/stores`
+      `${process.env.POS_API_URL}/api/public/stores`,
+      { signal: AbortSignal.timeout(3000) }
     );
     if (!response.ok) {
       throw new Error(`POS answered ${response.status} for Stores`);
@@ -35,9 +36,3 @@ export const fetchActiveStores = async () => {
 // The landing and Links pages still show everything else while the POS is down.
 export const fetchActiveStoresOrNone = () =>
   fetchActiveStores().catch(() => [] as PublicStore[]);
-
-// Like a Next.js page with revalidate: Vercel's edge answers repeat visits
-// for 5 minutes, so most of them never reach the POS.
-export const STORE_PAGE_CACHE_HEADERS = {
-  "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-};

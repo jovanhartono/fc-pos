@@ -3,15 +3,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { useRef } from "react";
 
 import { ClosingHelp } from "@/components/site/closing-help";
-import { PageHead } from "@/components/site/page-head";
+import { SectionHead } from "@/components/site/section-head";
 import { StoreFinder } from "@/components/stores/store-finder";
 import { toStorePlace } from "@/components/stores/store-place";
 import { useEntrances } from "@/hooks/use-entrances";
-import {
-  fetchActiveStores,
-  STORE_PAGE_CACHE_HEADERS,
-} from "@/lib/active-stores";
-import { pageMeta } from "@/lib/page-meta";
+import { fetchActiveStores } from "@/lib/active-stores";
+import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
@@ -42,7 +39,7 @@ const StoresPage = () => {
         aria-labelledby="stores-h"
         className="pt-[clamp(64px,9vw,128px)]"
       >
-        <PageHead id="stores-h" intro={intro} title={title} />
+        <SectionHead as="h1" id="stores-h" intro={intro} title={title} />
         {places.length > 0 ? (
           <StoreFinder boothSentence={boothSentence} places={places} />
         ) : (
@@ -69,5 +66,5 @@ export const Route = createFileRoute("/_frontend/_site/stores")({
       title: "Find a Store · Fresclean",
     }),
   }),
-  headers: () => STORE_PAGE_CACHE_HEADERS,
+  headers: () => PAGE_CACHE_HEADERS,
 });

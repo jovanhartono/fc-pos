@@ -8,12 +8,9 @@ import type { StorePlace } from "@/components/stores/store-place";
 import { ButtonLink } from "@/components/ui/button-link";
 import { TextLink } from "@/components/ui/text-link";
 import { useEntrances } from "@/hooks/use-entrances";
-import {
-  fetchActiveStoresOrNone,
-  STORE_PAGE_CACHE_HEADERS,
-} from "@/lib/active-stores";
+import { fetchActiveStoresOrNone } from "@/lib/active-stores";
 import { cn } from "@/lib/cn";
-import { pageMeta } from "@/lib/page-meta";
+import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
@@ -248,5 +245,5 @@ export const Route = createFileRoute("/_frontend/links")({
       title: "Links · Fresclean",
     }),
   }),
-  headers: () => STORE_PAGE_CACHE_HEADERS,
+  headers: () => PAGE_CACHE_HEADERS,
 });

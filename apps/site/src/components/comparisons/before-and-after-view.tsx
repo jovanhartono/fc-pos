@@ -7,7 +7,7 @@ import type {
 } from "@/components/comparisons/comparison";
 import { ComparisonTile } from "@/components/comparisons/comparison-tile";
 import { LeadComparison } from "@/components/comparisons/lead-comparison";
-import { PageHead } from "@/components/site/page-head";
+import { SectionHead } from "@/components/site/section-head";
 import { ButtonLink } from "@/components/ui/button-link";
 import { useEntrances } from "@/hooks/use-entrances";
 import { cn } from "@/lib/cn";
@@ -58,7 +58,7 @@ export const BeforeAndAfterView = ({
   return (
     <main className="wrap" ref={mainRef}>
       <section aria-labelledby="ba-h" className="desk:pt-[72px] pt-12">
-        <PageHead id="ba-h" intro={intro} title={title} />
+        <SectionHead as="h1" id="ba-h" intro={intro} title={title} />
 
         {/* On a phone it is one row that scrolls sideways. */}
         <nav

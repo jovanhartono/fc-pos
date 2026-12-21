@@ -10,11 +10,47 @@ import { TrackForm } from "@/components/landing/track-form";
 import { SectionHead } from "@/components/site/section-head";
 import { StoreRows } from "@/components/stores/store-rows";
 import { useEntrances } from "@/hooks/use-entrances";
-import { STORE_PAGE_CACHE_HEADERS } from "@/lib/active-stores";
 import { getLanding } from "@/lib/landing";
-import { pageMeta } from "@/lib/page-meta";
+import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
 
 const frontend = getRouteApi("/_frontend");
+
+type Landing = Awaited<ReturnType<typeof getLanding>>;
+
+interface WorkAndServicesProps {
+  beforeAndAfter: Landing["beforeAndAfter"];
+  services: Landing["services"];
+}
+
+// The loop moves on every few seconds; only these two sections follow it.
+const WorkAndServices = ({
+  beforeAndAfter,
+  services,
+}: WorkAndServicesProps) => {
+  const [shown, setShown] = useState(0);
+  const { comparisons } = beforeAndAfter;
+  return (
+    <>
+      <LandingWork
+        comparisons={comparisons}
+        intro={beforeAndAfter.intro}
+        onPick={setShown}
+        shown={shown}
+        title={beforeAndAfter.title}
+      />
+      <LandingServices
+        groups={services.groups}
+        intro={services.intro}
+        linkLabel={services.linkLabel}
+        onShow={(name) =>
+          setShown(comparisons.findIndex((item) => item.serviceName === name))
+        }
+        shownNames={comparisons.map((item) => item.serviceName)}
+        title={services.title}
+      />
+    </>
+  );
+};
 
 const HomePage = () => {
   const {
@@ -28,32 +64,14 @@ const HomePage = () => {
     track,
   } = Route.useLoaderData();
   const { boothSentence } = frontend.useLoaderData();
-  const [shown, setShown] = useState(0);
   const sectionsRef = useRef<HTMLDivElement>(null);
   useEntrances(sectionsRef);
-  const { comparisons } = beforeAndAfter;
 
   return (
     <main>
       <LandingHero photos={hero.photos} sentence={hero.sentence} />
       <div className="wrap" ref={sectionsRef}>
-        <LandingWork
-          comparisons={comparisons}
-          intro={beforeAndAfter.intro}
-          onPick={setShown}
-          shown={shown}
-          title={beforeAndAfter.title}
-        />
-        <LandingServices
-          groups={services.groups}
-          intro={services.intro}
-          linkLabel={services.linkLabel}
-          onShow={(name) =>
-            setShown(comparisons.findIndex((item) => item.serviceName === name))
-          }
-          shownNames={comparisons.map((item) => item.serviceName)}
-          title={services.title}
-        />
+        <WorkAndServices beforeAndAfter={beforeAndAfter} services={services} />
         <HowItWorks {...howItWorks} />
         <section
           aria-labelledby="stores-h"
@@ -89,5 +107,5 @@ export const Route = createFileRoute("/_frontend/_site/")({
       title: "Fresclean · Shoes & Bags Expert",
     }),
   }),
-  headers: () => STORE_PAGE_CACHE_HEADERS,
+  headers: () => PAGE_CACHE_HEADERS,
 });

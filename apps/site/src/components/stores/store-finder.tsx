@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { StoreFacts } from "@/components/stores/store-facts";
 import type { StorePlace } from "@/components/stores/store-place";
 import { ButtonLink } from "@/components/ui/button-link";
+import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -86,7 +87,7 @@ export const StoreFinder = ({ boothSentence, places }: StoreFinderProps) => {
 
   const { contextSafe } = useGSAP({ scope: finderRef });
   const fadePanelIn = contextSafe(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       return;
     }
     gsap.fromTo(

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { BeforeAndAfterView } from "@/components/comparisons/before-and-after-view";
 import { getBeforeAndAfter } from "@/lib/before-and-after";
-import { pageMeta } from "@/lib/page-meta";
+import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
 
 // The old site's address for a Service, kept so its links and search results land here.
 const ServicePage = () => {
@@ -23,4 +23,5 @@ export const Route = createFileRoute("/_frontend/_site/services/$slug")({
         : "Before and after · Fresclean",
     }),
   }),
+  headers: () => PAGE_CACHE_HEADERS,
 });

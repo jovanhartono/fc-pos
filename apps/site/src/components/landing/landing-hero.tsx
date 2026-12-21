@@ -7,6 +7,7 @@ import { useRef } from "react";
 
 import type { Photo } from "@/components/comparisons/comparison";
 import { ButtonLink } from "@/components/ui/button-link";
+import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -26,7 +27,7 @@ export const LandingHero = ({ photos, sentence }: LandingHeroProps) => {
     () => {
       const shelf = gsap.utils.toArray<HTMLImageElement>("img");
       const targets = gsap.utils.toArray<HTMLElement>("[data-intro]");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         gsap.set(targets, { autoAlpha: 1 });
         return;
       }

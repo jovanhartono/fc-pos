@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import type { RefObject } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 const ENTER_AT = "top 86%";
@@ -25,7 +27,7 @@ export const useEntrances = (
   useGSAP(
     () => {
       const targets = gsap.utils.toArray<HTMLElement>("[data-enter]");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         gsap.set(targets, { autoAlpha: 1 });
         return;
       }
@@ -66,12 +68,11 @@ export const useEntrances = (
           });
           continue;
         }
-        const items = kind === "children" ? target.children : target;
         if (kind === "children") {
           gsap.set(target, { autoAlpha: 1 });
         }
         gsap.fromTo(
-          items,
+          kind === "children" ? target.children : target,
           { autoAlpha: 0, y: 14 },
           {
             autoAlpha: 1,

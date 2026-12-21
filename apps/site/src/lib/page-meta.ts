@@ -1,3 +1,9 @@
+// Like a Next.js page with revalidate: Vercel's edge answers repeat visits
+// for 5 minutes, so most of them never reach Payload or the POS.
+export const PAGE_CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+};
+
 interface PageMetaInput {
   description?: string;
   title: string;

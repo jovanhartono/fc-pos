@@ -7,6 +7,7 @@ import { ComparisonBar } from "@/components/comparisons/comparison-bar";
 import { ComparisonPhotos } from "@/components/comparisons/comparison-photos";
 import { useWipe, wipeFromPointer } from "@/hooks/use-wipe";
 import { cn } from "@/lib/cn";
+import { prefersReducedMotion } from "@/lib/motion";
 
 interface LeadComparisonProps {
   className: string;
@@ -65,8 +66,7 @@ export const LeadComparison = ({
 
   const startLoop = () => {
     stopLoop();
-    const isReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isReduced || !isInView.current || isSteering.current) {
+    if (prefersReducedMotion() || !isInView.current || isSteering.current) {
       return false;
     }
     const sweep = { duration: 1.8, ease: "power2.inOut", onUpdate: paint };
@@ -120,9 +120,7 @@ export const LeadComparison = ({
     const observer = new IntersectionObserver(
       ([entry]) => {
         isInView.current = Boolean(entry?.isIntersecting);
-        if (!startLoop()) {
-          stopLoop();
-        }
+        startLoop();
       },
       { threshold: 0.4 }
     );
