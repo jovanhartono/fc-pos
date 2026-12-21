@@ -23,24 +23,9 @@ A change is done when the last three pass from the repo root. The pre-commit hoo
 
 ## Environment Variables
 
-The server reads from `process.env`:
-
-- `DATABASE_URL` - Neon PostgreSQL connection string, set per Vercel environment (Production/Preview/Development)
-- `STORAGE_PREFIX` - `dev/` or `prod/`, set per Vercel environment alongside `DATABASE_URL`
-- `JWT_SECRET` - Secret key for JWT authentication
-- `CDN_BASE_URL` - Public base for stored photo keys: `https://cdn.fresclean.id` in Production, `https://cdn-dev.fresclean.id` in Preview
-- `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET` / `S3_REGION` (`auto`) / `S3_ENDPOINT` - the R2 bucket for photos, set per Vercel environment. Without `S3_ENDPOINT`, Bun's client talks to AWS and every upload fails
-- `CRON_SECRET` - Bearer secret Vercel cron sends to `/api/internal/*`; unset answers 401 to everyone
-- `SENTRY_DSN` - Optional; unset turns error reporting off
-- `PAYMENT_GATEWAY` - `midtrans` or `doku`, the gateway new Gateway charges use; unset turns online payment off (ADR-0028)
-- `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION` / `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`, `DOKU_IS_PRODUCTION` - gateway credentials, sandbox unless `*_IS_PRODUCTION=true`
-- `DOKU_PRIVATE_KEY`, `DOKU_QRIS_MERCHANT_ID`, `DOKU_QRIS_TERMINAL_ID`, `DOKU_QRIS_POSTAL_CODE` - Optional; all four set shows DOKU's counter QRIS in the dialog (SNAP), otherwise it opens DOKU's page. The key is the PEM whose public half is uploaded to DOKU, line breaks written as `\n`
-- `PUBLIC_WEB_URL` - Optional, defaults to `https://pos.fresclean.id`; the Track page and webhook URLs sent to the gateway
-- `PAYMENT_GATEWAY_MOCK` - `true` swaps the gateway's outbound calls for a mock page at `/api/mock-gateway/<reference>` whose buttons send signed notifications to the real webhook. Ignored on Production. Set `PUBLIC_WEB_URL` to the local origin (e.g. `http://localhost:5173`) and any non-empty keys for the gateway in use
+Every server variable, what it does and what unset means, is in `packages/server/.env.example`; the laptop-only `DATABASE_URL_DEV` / `DATABASE_URL_PROD` are there too. Production, Preview and Development each set their own `DATABASE_URL` and `STORAGE_PREFIX`, which must agree (see Deployment Regions).
 
 Each gateway dashboard's notification URL is `https://pos.fresclean.id/api/webhooks/payments/midtrans` or `…/doku`. DOKU takes the same URL twice: Settings → HTTP Notification (Checkout) and the QRIS Notify URL (SNAP QRIS).
-
-Laptop-only, for the drizzle CLI: `DATABASE_URL_DEV` / `DATABASE_URL_PROD`.
 
 The website's variables are in `apps/site/AGENTS.md`.
 
