@@ -1,0 +1,107 @@
+import { describe, expect, it } from "bun:test";
+
+import { POSTStoreSchema, PUTStoreSchema } from "@/modules/stores/store.schema";
+
+// What the staff console sends for a Store with nothing filled in for the website.
+const baseStore = {
+  code: "KMG",
+  name: "Kemang",
+  phone_number: "+628123456789",
+  address: "Jl. Kemang Raya No. 1",
+  latitude: "-6.2",
+  longitude: "106.8",
+  is_active: true,
+  area: "",
+  maps_url: "",
+  is_pop_up_booth: false,
+  opens_at: "",
+  closes_at: "",
+};
+
+const issueAt = (
+  result: ReturnType<typeof POSTStoreSchema.safeParse>,
+  key: string
+) =>
+  result.success
+    ? undefined
+    : result.error.issues.find((i) => i.path[0] === key)?.message;
+
+describe("POSTStoreSchema — website details", () => {
+  it("saves blank website details as empty, not as blank text", () => {
+    const result = POSTStoreSchema.parse(baseStore);
+    expect(result).toMatchObject({
+      area: null,
+      maps_url: null,
+      opens_at: null,
+      closes_at: null,
+    });
+  });
+
+  // The staff console checks the form with this schema, then sends what came out.
+  it("accepts its own output, so a Store with blank details still saves", () => {
+    const checkedInBrowser = POSTStoreSchema.parse(baseStore);
+    expect(POSTStoreSchema.safeParse(checkedInBrowser).success).toBe(true);
+  });
+
+  it("keeps a full set of hours, area and Maps link", () => {
+    const result = POSTStoreSchema.parse({
+      ...baseStore,
+      area: " Jakarta Selatan ",
+      maps_url: "https://maps.app.goo.gl/v36TQbQ8x38o5SAi9",
+      opens_at: "09:00",
+      closes_at: "21:00",
+    });
+    expect(result).toMatchObject({
+      area: "Jakarta Selatan",
+      maps_url: "https://maps.app.goo.gl/v36TQbQ8x38o5SAi9",
+      opens_at: "09:00",
+      closes_at: "21:00",
+    });
+  });
+
+  it("refuses an opening time with no closing time", () => {
+    const result = POSTStoreSchema.safeParse({
+      ...baseStore,
+      opens_at: "09:00",
+    });
+    expect(issueAt(result, "closes_at")).toBe("Enter both times, or neither");
+  });
+
+  it("refuses a closing time with no opening time", () => {
+    const result = POSTStoreSchema.safeParse({
+      ...baseStore,
+      closes_at: "21:00",
+    });
+    expect(issueAt(result, "opens_at")).toBe("Enter both times, or neither");
+  });
+
+  it("refuses closing before or at opening", () => {
+    const result = POSTStoreSchema.safeParse({
+      ...baseStore,
+      opens_at: "21:00",
+      closes_at: "09:00",
+    });
+    expect(issueAt(result, "closes_at")).toBe("Closes after it opens");
+  });
+
+  it("refuses a Maps link that is not https", () => {
+    const result = POSTStoreSchema.safeParse({
+      ...baseStore,
+      maps_url: "http://maps.app.goo.gl/abc",
+    });
+    expect(issueAt(result, "maps_url")).toBe(
+      "Paste the Store's Google Maps link"
+    );
+  });
+});
+
+describe("PUTStoreSchema — website details", () => {
+  it("leaves hours alone when an edit sends neither", () => {
+    expect(PUTStoreSchema.safeParse({ name: "Kemang" }).success).toBe(true);
+  });
+
+  it("refuses half a range on edit too", () => {
+    const result = PUTStoreSchema.safeParse({ opens_at: "09:00" });
+    expect(result.success).toBe(false);
+  });
+});

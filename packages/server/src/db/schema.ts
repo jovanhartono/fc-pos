@@ -12,6 +12,7 @@ import {
   pgTable,
   smallint,
   text,
+  time,
   timestamp,
   uniqueIndex,
   uuid,
@@ -58,16 +59,28 @@ export const storesTable = pgTable(
   "stores",
   {
     address: varchar("address", { length: 255 }).notNull(),
+    area: varchar("area", { length: 64 }),
+    closes_at: time("closes_at"),
     code: varchar("code", { length: 3 }).unique().notNull(),
     created_at: timestamp().defaultNow().notNull(),
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     is_active: boolean().default(false).notNull(),
+    is_pop_up_booth: boolean("is_pop_up_booth").default(false).notNull(),
     latitude: decimal("latitude", { precision: 11, scale: 8 }).notNull(),
     longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
+    maps_url: varchar("maps_url", { length: 255 }),
     name: varchar("name", { length: 255 }).notNull(),
+    opens_at: time("opens_at"),
     phone_number: varchar("phone_number", { length: 16 }).unique().notNull(),
   },
-  (table) => [check("code_len_check", sql`LENGTH(TRIM(${table.code})) = 3`)]
+  (table) => [
+    check("code_len_check", sql`LENGTH(TRIM(${table.code})) = 3`),
+    // The website shows a Store's hours as one range, so half a range is never saved.
+    check(
+      "hours_both_or_neither_check",
+      sql`(${table.opens_at} IS NULL) = (${table.closes_at} IS NULL)`
+    ),
+  ]
 );
 
 // The POS prints only to devices a cashier registered here, so a Receipt never

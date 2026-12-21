@@ -35,10 +35,15 @@ it("lists only Active Stores, without their ids or status", async () => {
     data: [
       {
         address: "Jl. Kemang Raya 1",
+        area: null,
+        closes_at: null,
         code: "KMG",
+        is_pop_up_booth: false,
         latitude: "-6.26000000",
         longitude: "106.81000000",
+        maps_url: null,
         name: "Fresclean Kemang",
+        opens_at: null,
         phone_number: "+622112345678",
       },
     ],
