@@ -42,14 +42,7 @@ Each gateway dashboard's notification URL is `https://pos.fresclean.id/api/webho
 
 Laptop-only, for the drizzle CLI: `DATABASE_URL_DEV` / `DATABASE_URL_PROD`.
 
-The website (`apps/site`, its own Vercel project) reads:
-
-- `PAYLOAD_DATABASE_URL` - Payload's own Neon database, never the POS one; Preview and Development share the dev one. Each build runs `payload migrate` first
-- `PAYLOAD_SECRET` - signs admin sessions
-- `POS_API_URL` - the POS address (`https://pos.fresclean.id`); the site forwards `/api/*` there and reads Stores from it. Read at build time too, so changing it needs a redeploy
-- `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `site/media/` with no `dev/`/`prod/` prefix: the bucket already says which environment, and the photo sweep only lists `<env>/orders/`
-
-Locally the site runs on port 3000 against a local Postgres, reading `apps/site/.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`). Payload never pushes its schema: change a collection, then `bun run payload migrate:create` and `bun run payload migrate` in `apps/site`, and commit the migration.
+The website's variables are in `apps/site/AGENTS.md`.
 
 ## Deployment Regions
 
@@ -61,7 +54,7 @@ Indonesian ISPs block `*.r2.dev`, so the bucket's r2.dev URL stays off; photos g
 
 The API's region is pinned by the top-level `"regions": ["sin1"]` in `vercel.json` (`services.*` takes no `regions` key; without it Vercel falls back to `iad1`, a cross-region hop to Neon on every order).
 
-The website is a second Vercel project with Root Directory `apps/site`, configured by `apps/site/vercel.json` (`sin1`). Its ignore step skips builds when nothing under `apps/site` changed, so a POS release doesn't redeploy it. Its pages carry no `noindex`, unlike the POS; only `/admin` and `/cms-api` do. On an empty database `/admin` offers "Create first user" to whoever arrives first, so create the admin on the login-protected deployment URL before a domain points at it.
+The website is a second Vercel project with Root Directory `apps/site`, configured by `apps/site/vercel.json` (`sin1`); its deploy rules are in `apps/site/AGENTS.md`.
 
 The API is a plain Bun function, not a Docker container: a container bills its memory until 5 quiet minutes pass, which at the counter's pace meant every open hour.
 
@@ -100,7 +93,7 @@ The server exports `AppType` from `src/index.ts`. The web app uses Hono's `hc<Ap
 - `docs/adr/` — hard-to-reverse choices and the business rules behind the glossary's terms. Check for an ADR before changing a rule it covers.
 - `TODO.md` — the task list, plus the v1 deferred rows and what each one waits for.
 
-Package standards load when working under their directory: `packages/server/AGENTS.md`, `apps/web/AGENTS.md`.
+Package standards load when working under their directory: `packages/server/AGENTS.md`, `apps/web/AGENTS.md`, `apps/site/AGENTS.md`.
 
 ## Agent skills
 
