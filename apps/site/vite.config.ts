@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { withPayload } from "@payloadcms/tanstack-start";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import rsc from "@vitejs/plugin-rsc";
@@ -26,7 +27,11 @@ const noindex = { headers: { "X-Robots-Tag": "noindex, nofollow" } };
 export default defineConfig(
   withPayload(
     ({ pluginOptions }) => ({
+      resolve: {
+        alias: { "@": path.resolve(import.meta.dirname, "src") },
+      },
       plugins: [
+        tailwindcss(),
         rsc(pluginOptions.rsc),
         tanstackStart(pluginOptions.tanstackStart),
         viteReact(pluginOptions.react),

@@ -14,7 +14,8 @@
     "target": "ES2022",
     "types": ["node", "vite/client"],
     "paths": {
-      "@payload-config": ["./src/payload.config.ts"]
+      "@payload-config": ["./src/payload.config.ts"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
