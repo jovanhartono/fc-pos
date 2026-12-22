@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import dayjs from "@/lib/dayjs";
 import { cn } from "@/lib/utils";
-import { getPresets, matchPreset } from "@/shared/date-presets";
+import { DISPLAY_FORMAT, getPresets, matchPreset } from "@/shared/date-presets";
 
 export interface FilterChip {
   id: string;
@@ -43,7 +43,7 @@ export const FilterChips = ({ chips, className }: FilterChipsProps) => (
   </ul>
 );
 
-const formatDay = (day: string) => dayjs(day).format("MMM D, YYYY");
+const formatDay = (day: string) => dayjs(day).format(DISPLAY_FORMAT);
 
 // Same words as the date button: the preset's name, else the dates. A link
 // with only one end filters from or until that day, not on it.

@@ -29,10 +29,14 @@ import { useIsCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
 import { useMountValue } from "@/hooks/use-mount-value";
 import dayjs from "@/lib/dayjs";
 import { cn } from "@/lib/utils";
-import { getPresets, jakartaToday, matchPreset } from "@/shared/date-presets";
+import {
+  DISPLAY_FORMAT,
+  getPresets,
+  jakartaToday,
+  matchPreset,
+} from "@/shared/date-presets";
 import type { DatePreset, RangePreset } from "@/shared/date-presets";
 
-const DISPLAY_FORMAT = "MMM D, YYYY";
 const WIRE_FORMAT = "YYYY-MM-DD";
 // Sits in filter rows beside Selects, so it wears the Select's border and fill.
 const FIELD_TRIGGER =

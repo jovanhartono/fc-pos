@@ -1,6 +1,5 @@
 import { GridViewIcon, ToolsIcon } from "@hugeicons/core-free-icons";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import dayjs from "dayjs";
 
 import { EmptyState } from "@/components/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +7,7 @@ import { reportsQueries } from "@/features/reports/api";
 import type { ReportOverview } from "@/features/reports/api";
 import { KpiCard, KpiRow } from "@/features/reports/components/kpi-card";
 import { StoreRevenueRows } from "@/features/reports/components/store-revenue-rows";
-import { numberFormatter } from "@/features/reports/utils/format";
+import { numberFormatter, rangeLabel } from "@/features/reports/utils/format";
 import { staleFade } from "@/lib/content-fade";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/money";
@@ -157,7 +156,7 @@ export const OverviewPanel = ({ date, storeId }: OverviewPanelProps) => {
     >
       <div className="flex items-end justify-between gap-3">
         <p className="text-subhead font-medium text-muted-foreground">
-          {`Snapshot · ${dayjs(date).format("MMM D, YYYY")}`}
+          {`Snapshot · ${rangeLabel(date, date)}`}
         </p>
       </div>
 

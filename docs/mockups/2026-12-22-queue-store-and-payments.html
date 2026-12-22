@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Queue Store Picker and Payments Cards</title>
+    <style>
+      :root {
+        --fg: #1c1c1e;
+        --grey: #6e6e73;
+        --blue: #007aff;
+        --fill: rgb(118 118 128 / 0.12);
+        --line: #e5e5ea;
+        --field: #d1d1d6;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1080px;
+        padding: 24px 12px 64px;
+        font:
+          14px/1.45 Inter,
+          -apple-system,
+          sans-serif;
+        color: var(--fg);
+        background: #fff;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      h3 {
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      .proposal {
+        display: grid;
+        gap: 16px;
+        margin-top: 40px;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .switch {
+        display: flex;
+        border-radius: 9px;
+        background: var(--fill);
+        padding: 2px;
+      }
+      .switch button {
+        height: 32px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        padding: 0 12px;
+        font:
+          500 13px Inter,
+          -apple-system,
+          sans-serif;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .switch button[aria-pressed="true"] {
+        background: var(--blue);
+        color: #fff;
+      }
+      :focus-visible {
+        outline: 3px solid rgb(0 122 255 / 0.4);
+        outline-offset: 1px;
+      }
+      .screen {
+        display: grid;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+      }
+      .screen[data-width="390"] {
+        width: 100%;
+        max-width: 390px;
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+        overflow: hidden;
+      }
+      .pills span {
+        flex: none;
+        border-radius: 99px;
+        background: var(--fill);
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .pills span:first-child {
+        background: var(--blue);
+        color: #fff;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+      }
+      .empty {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        padding: 20px 12px;
+        color: var(--grey);
+      }
+      .icon {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--fill);
+      }
+      select {
+        width: 240px;
+        max-width: 100%;
+        height: 36px;
+        border: 1px solid var(--field);
+        border-radius: 8px;
+        background: #fff;
+        padding: 0 10px;
+        font:
+          13px Inter,
+          -apple-system,
+          sans-serif;
+        color: var(--fg);
+      }
+      [data-width="390"] select {
+        height: 44px;
+        font-size: 16px;
+      }
+      .stores {
+        overflow: hidden;
+      }
+      .stores button {
+        display: flex;
+        width: 100%;
+        min-height: 44px;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        border-top: 1px solid var(--line);
+        background: none;
+        padding: 10px 12px;
+        font:
+          500 14px Inter,
+          -apple-system,
+          sans-serif;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .stores p {
+        padding: 10px 12px;
+        color: var(--grey);
+      }
+      .chosen {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+      }
+      .chosen button {
+        border: 0;
+        background: none;
+        font: inherit;
+        color: #0066cc;
+        cursor: pointer;
+      }
+      .kpis {
+        display: grid;
+        gap: 12px;
+      }
+      .kpis .card {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        min-width: 0;
+        padding: 16px;
+      }
+      [data-width="390"] .kpis .card {
+        padding: 12px;
+      }
+      .label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--grey);
+      }
+      .value {
+        font-size: 20px;
+        line-height: 32px;
+        font-weight: 500;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      [data-width="390"] .value {
+        font-size: 15px;
+        line-height: 28px;
+      }
+      .help {
+        font-size: 12px;
+        color: var(--grey);
+      }
+      .note {
+        color: var(--grey);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Queue Store Picker and Payments Cards</h1>
+      <p class="note">
+        Dev data, last 30 days. Switch between today and each option.
+      </p>
+
+      <section class="proposal" id="queue">
+        <div class="head">
+          <h2>1. Queue with no Store chosen</h2>
+          <div class="switch" role="group" aria-label="Queue options">
+            <button type="button" data-option="today">Today</button>
+            <button type="button" data-option="a">A: Picker</button>
+            <button type="button" data-option="b">B: Store List</button>
+          </div>
+        </div>
+        <p class="note">
+          A is the same picker as Counter. B saves one tap, but gets long with
+          many Stores.
+        </p>
+        <div class="screen" data-width="1280"></div>
+        <div class="screen" data-width="390"></div>
+      </section>
+
+      <section class="proposal" id="payments">
+        <div class="head">
+          <h2>2. Reports, Payments cards</h2>
+          <div class="switch" role="group" aria-label="Payments options">
+            <button type="button" data-option="today">Today</button>
+            <button type="button" data-option="a">A: Four Cards</button>
+            <button type="button" data-option="b">B: Three Cards</button>
+          </div>
+        </div>
+        <p class="note">
+          A fills the row at both sizes. B is shorter, but its third card takes
+          a full row on a phone.
+        </p>
+        <div class="screen" data-width="1280"></div>
+        <div class="screen" data-width="390"></div>
+      </section>
+    </main>
+
+    <script>
+      const STORES = [
+        "KMG - Fresclean Kemang",
+        "BSD - Fresclean BSD",
+        "BKS - Fresclean Bekasi",
+        "BGR - Fresclean Bogor",
+      ];
+      const ICON = `<span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11v9h16v-9M3 8l2-4h14l2 4a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/></svg></span>`;
+      const state = { queue: "a", payments: "a", store: "" };
+
+      const queueBody = () => {
+        if (state.store) {
+          return `<div class="card chosen"><span>The Queue for <b>${state.store}</b> loads here</span><button type="button" data-store="">Start Over</button></div>`;
+        }
+        if (state.queue === "b") {
+          return `<div class="card stores"><p>Select a store</p>${STORES.map((s) => `<button type="button" data-store="${s}">${s}<span aria-hidden="true">›</span></button>`).join("")}</div>`;
+        }
+        const picker =
+          state.queue === "a"
+            ? `<select aria-label="Store"><option value="">Select store</option>${STORES.map((s) => `<option>${s}</option>`).join("")}</select>`
+            : "";
+        return `<div class="card empty">${ICON}<span>Select a store</span>${picker}</div>`;
+      };
+
+      const kpi = (label, value, help = "", style = "") =>
+        `<div class="card" style="${style}"><p class="label">${label}</p><p class="value">${value}</p>${help ? `<p class="help">${help}</p>` : ""}</div>`;
+
+      const paymentsBody = (isPhone) => {
+        const collected = (help) => kpi("Collected", "Rp 165.600.004", help);
+        const orders = (help) => kpi("Paid orders", "566", help);
+        if (state.payments === "today") {
+          return {
+            cols: isPhone ? 2 : 4,
+            html: collected() + orders() + kpi("Methods", "6"),
+          };
+        }
+        const top = (style) =>
+          kpi("Top method", "OVO", "23,7% · Rp 39,2 jt", style);
+        if (state.payments === "a") {
+          return {
+            cols: isPhone ? 2 : 4,
+            html:
+              collected("In range") +
+              orders("In range") +
+              top() +
+              kpi("Cash", "Rp 33,1 jt", "20,0% of Collected"),
+          };
+        }
+        return {
+          cols: isPhone ? 2 : 3,
+          html:
+            collected("In range") +
+            orders("In range") +
+            top(isPhone ? "grid-column: 1 / -1" : ""),
+        };
+      };
+
+      const render = () => {
+        for (const id of ["queue", "payments"]) {
+          for (const button of document.querySelectorAll(
+            `#${id} [data-option]`
+          )) {
+            button.setAttribute(
+              "aria-pressed",
+              String(button.dataset.option === state[id])
+            );
+          }
+        }
+        for (const screen of document.querySelectorAll("#queue .screen")) {
+          screen.innerHTML = `<h3>Queue</h3><div class="pills"><span>All</span><span>Queued</span><span>In Progress</span><span>Waiting QC</span></div>${queueBody()}`;
+        }
+        for (const screen of document.querySelectorAll("#payments .screen")) {
+          const { cols, html } = paymentsBody(screen.dataset.width === "390");
+          screen.innerHTML = `<h3>Reports</h3><div class="kpis" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr))">${html}</div>`;
+        }
+      };
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (button?.dataset.option) {
+          const id = button.closest("section").id;
+          state[id] = button.dataset.option;
+          if (id === "queue") state.store = "";
+          render();
+        } else if (button && "store" in button.dataset) {
+          state.store = button.dataset.store;
+          render();
+        }
+      });
+      document.addEventListener("change", (event) => {
+        state.store = event.target.value;
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>

@@ -52,6 +52,7 @@ export const PaymentsPanel = ({
   // share one grey Other.
   const rows = data?.series ?? [];
   const methods = data?.method_keys ?? [];
+  const topMethod = data?.summary.methods[0];
   const amount = (row: (typeof rows)[number], key: string) =>
     Number(row[key] ?? 0);
   const series: ChartSeries[] = methods.slice(0, 4).map((m, idx) => ({
@@ -100,16 +101,27 @@ export const PaymentsPanel = ({
   return (
     <div className={cn("grid gap-6", staleFade(query.isPlaceholderData))}>
       <ExportButton disabled={!data} onClick={handleExport} />
-      <KpiRow isPending={!data}>
+      <KpiRow className="lg:grid-cols-3" isPending={!data}>
         <KpiCard
           label="Collected"
           value={formatMoney(String(data?.summary.grand_total ?? 0))}
+          helper="In range"
         />
         <KpiCard
           label="Paid orders"
           value={numberFormatter.format(data?.summary.total_orders ?? 0)}
+          helper="In range"
         />
-        <KpiCard label="Methods" value={data?.summary.methods.length ?? 0} />
+        <KpiCard
+          className="max-lg:col-span-2"
+          label="Top method"
+          value={topMethod?.payment_method_name ?? "–"}
+          helper={
+            topMethod
+              ? `${percentFormatter.format(topMethod.share)} · ${compactMoney(topMethod.collected)}`
+              : "–"
+          }
+        />
       </KpiRow>
 
       <ChartCard
