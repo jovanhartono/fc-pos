@@ -15,7 +15,6 @@ import { Route as SitemapDotxmlRouteImport } from './app/sitemap[.]xml'
 import { Route as FrontendSiteRouteImport } from './app/_frontend/_site'
 import { Route as FrontendLinksRouteImport } from './app/_frontend/links'
 import { Route as FrontendSiteIndexRouteImport } from './app/_frontend/_site/index'
-import { Route as FrontendSiteSplatRouteImport } from './app/_frontend/_site/$'
 import { Route as FrontendSiteBeforeAndAfterRouteImport } from './app/_frontend/_site/before-and-after'
 import { Route as FrontendSiteStoresRouteImport } from './app/_frontend/_site/stores'
 import { Route as PayloadAdminIndexRouteImport } from './app/_payload/admin.index'
@@ -48,11 +47,6 @@ const FrontendLinksRoute = FrontendLinksRouteImport.update({
 const FrontendSiteIndexRoute = FrontendSiteIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => FrontendSiteRoute,
-} as any)
-const FrontendSiteSplatRoute = FrontendSiteSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
   getParentRoute: () => FrontendSiteRoute,
 } as any)
 const FrontendSiteBeforeAndAfterRoute =
@@ -92,7 +86,6 @@ export interface FileRoutesByFullPath {
   '/': typeof FrontendSiteIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
-  '/$': typeof FrontendSiteSplatRoute
   '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -104,7 +97,6 @@ export interface FileRoutesByTo {
   '/': typeof FrontendSiteIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
-  '/$': typeof FrontendSiteSplatRoute
   '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -119,7 +111,6 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_frontend/_site': typeof FrontendSiteRouteWithChildren
   '/_frontend/links': typeof FrontendLinksRoute
-  '/_frontend/_site/$': typeof FrontendSiteSplatRoute
   '/_frontend/_site/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/_frontend/_site/stores': typeof FrontendSiteStoresRoute
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
@@ -134,7 +125,6 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/links'
-    | '/$'
     | '/before-and-after'
     | '/stores'
     | '/admin/$'
@@ -146,7 +136,6 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/links'
-    | '/$'
     | '/before-and-after'
     | '/stores'
     | '/admin/$'
@@ -160,7 +149,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_frontend/_site'
     | '/_frontend/links'
-    | '/_frontend/_site/$'
     | '/_frontend/_site/before-and-after'
     | '/_frontend/_site/stores'
     | '/_payload/admin/$'
@@ -220,13 +208,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrontendSiteIndexRouteImport
       parentRoute: typeof FrontendSiteRoute
     }
-    '/_frontend/_site/$': {
-      id: '/_frontend/_site/$'
-      path: '/$'
-      fullPath: '/$'
-      preLoaderRoute: typeof FrontendSiteSplatRouteImport
-      parentRoute: typeof FrontendSiteRoute
-    }
     '/_frontend/_site/before-and-after': {
       id: '/_frontend/_site/before-and-after'
       path: '/before-and-after'
@@ -273,7 +254,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface FrontendSiteRouteChildren {
-  FrontendSiteSplatRoute: typeof FrontendSiteSplatRoute
   FrontendSiteBeforeAndAfterRoute: typeof FrontendSiteBeforeAndAfterRoute
   FrontendSiteStoresRoute: typeof FrontendSiteStoresRoute
   FrontendSiteIndexRoute: typeof FrontendSiteIndexRoute
@@ -281,7 +261,6 @@ interface FrontendSiteRouteChildren {
 }
 
 const FrontendSiteRouteChildren: FrontendSiteRouteChildren = {
-  FrontendSiteSplatRoute: FrontendSiteSplatRoute,
   FrontendSiteBeforeAndAfterRoute: FrontendSiteBeforeAndAfterRoute,
   FrontendSiteStoresRoute: FrontendSiteStoresRoute,
   FrontendSiteIndexRoute: FrontendSiteIndexRoute,

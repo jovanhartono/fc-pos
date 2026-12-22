@@ -3,15 +3,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { useRef } from "react";
 
 import { SiteFooter } from "@/components/site/site-footer";
+import { SiteLogo } from "@/components/site/site-logo";
 import { toStorePlace } from "@/components/stores/store-place";
 import type { StorePlace } from "@/components/stores/store-place";
 import { ButtonLink } from "@/components/ui/button-link";
 import { TextLink } from "@/components/ui/text-link";
 import { useEntrances } from "@/hooks/use-entrances";
-import { fetchActiveStores } from "@/lib/active-stores";
+import { fetchActiveStores } from "@/lib/active-stores.server";
 import { cn } from "@/lib/cn";
 import { pageMeta, storePageHeaders } from "@/lib/page-meta";
-import { payloadClient } from "@/lib/payload";
+import { payloadClient } from "@/lib/payload.server";
 
 const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();
@@ -122,15 +123,9 @@ const LinksPage = () => {
     <>
       <div className={cn("wrap", COLUMN)} ref={pageRef}>
         <header className="desk:h-[76px] flex h-[60px] items-center justify-between">
-          <a className="flex min-h-11 items-center" data-enter href="/">
-            <img
-              alt="Fresclean, Shoes & Bags Expert"
-              className="desk:h-6 h-5 w-auto"
-              height={327}
-              src="/logo.webp"
-              width={1610}
-            />
-          </a>
+          <div data-enter>
+            <SiteLogo />
+          </div>
         </header>
 
         <main>

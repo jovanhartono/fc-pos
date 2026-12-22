@@ -8,9 +8,9 @@ import { NoStores } from "@/components/stores/no-stores";
 import { StoreFinder } from "@/components/stores/store-finder";
 import { toStorePlace } from "@/components/stores/store-place";
 import { useEntrances } from "@/hooks/use-entrances";
-import { fetchActiveStores } from "@/lib/active-stores";
+import { fetchActiveStores } from "@/lib/active-stores.server";
 import { pageMeta, storePageHeaders } from "@/lib/page-meta";
-import { payloadClient } from "@/lib/payload";
+import { payloadClient } from "@/lib/payload.server";
 
 const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();

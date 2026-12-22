@@ -1,5 +1,5 @@
 import { payloadAdminIndexRoute } from "@payloadcms/tanstack-start/client";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, ErrorComponent } from "@tanstack/react-router";
 
 import { loadAdminPageRSC } from "./server.functions";
 
@@ -9,6 +9,7 @@ const adminRoute = payloadAdminIndexRoute({ load: loadAdminPageRSC });
 
 export const Route = createFileRoute("/_payload/admin/")({
   ...adminRoute,
+  errorComponent: ErrorComponent,
   head: (context) => {
     const adminHead = adminRoute.head(context);
     return {

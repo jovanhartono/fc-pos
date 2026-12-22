@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 
+import { SiteLogo } from "@/components/site/site-logo";
 import { cn } from "@/lib/cn";
 
 interface SiteHeaderProps {
@@ -13,15 +14,7 @@ export const SiteHeader = ({ menu }: SiteHeaderProps) => {
   const { pathname } = useLocation();
   return (
     <header className="wrap desk:h-[76px] flex h-[60px] items-center justify-between">
-      <a href="/">
-        <img
-          alt="Fresclean, Shoes & Bags Expert"
-          className="desk:h-6 h-5 w-auto"
-          height={327}
-          src="/logo.webp"
-          width={1610}
-        />
-      </a>
+      <SiteLogo />
       <nav aria-label="Main" className="group/nav">
         <ul className="flex gap-9 text-[13px]">
           {menu.map((item) => (

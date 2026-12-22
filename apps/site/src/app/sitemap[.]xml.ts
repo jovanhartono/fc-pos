@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { payloadClient } from "@/lib/payload";
+import { payloadClient } from "@/lib/payload.server";
 
 const PAGES = ["/", "/before-and-after", "/stores", "/links"];
 

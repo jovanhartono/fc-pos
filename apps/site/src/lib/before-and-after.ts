@@ -2,7 +2,7 @@ import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
 import { toComparisons } from "@/components/comparisons/comparison";
-import { payloadClient } from "@/lib/payload";
+import { payloadClient } from "@/lib/payload.server";
 
 // "All" shows the first pair of every Service; a Service's own address
 // (/services/<slug>, as on the old site) shows every pair it has.

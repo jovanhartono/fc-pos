@@ -4,10 +4,13 @@ import {
 } from "@payloadcms/tanstack-start/shared";
 import { createRouter } from "@tanstack/react-router";
 
+import { ErrorMessage } from "@/components/site/error-page";
+
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () =>
   createRouter({
+    defaultErrorComponent: ErrorMessage,
     parseSearch: payloadParseSearch,
     routeTree,
     scrollRestoration: true,

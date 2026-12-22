@@ -3,7 +3,8 @@ import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
-import { payloadClient } from "@/lib/payload";
+import { ErrorPage } from "@/components/site/error-page";
+import { payloadClient } from "@/lib/payload.server";
 
 import siteCss from "@/styles/site.css?url";
 
@@ -40,6 +41,7 @@ const getSite = createServerFn({ method: "GET" }).handler(async () => {
 
 export const Route = createFileRoute("/_frontend")({
   component: Outlet,
+  errorComponent: ErrorPage,
   loader: () => getSite(),
   // Choosing one Service after another reuses the menu and footer.
   staleTime: 5 * 60 * 1000,

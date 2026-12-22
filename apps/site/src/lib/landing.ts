@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { toComparison, toPhoto } from "@/components/comparisons/comparison";
 import { toStorePlace } from "@/components/stores/store-place";
-import { fetchActiveStores } from "@/lib/active-stores";
-import { payloadClient } from "@/lib/payload";
+import { fetchActiveStores } from "@/lib/active-stores.server";
+import { payloadClient } from "@/lib/payload.server";
 
 export const getLanding = createServerFn({ method: "GET" }).handler(
   async () => {

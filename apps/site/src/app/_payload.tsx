@@ -1,5 +1,5 @@
 import { payloadLayoutRoute } from "@payloadcms/tanstack-start/client";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, ErrorComponent } from "@tanstack/react-router";
 
 import {
   getLayoutDataFn,
@@ -11,4 +11,6 @@ export const Route = createFileRoute("/_payload")({
     load: getLayoutDataFn,
     serverFunction: serverFunctionHandler,
   }),
+  // The site's own error page is for Customers; an admin needs the real error.
+  errorComponent: ErrorComponent,
 });
