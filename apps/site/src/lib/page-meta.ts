@@ -4,10 +4,12 @@ export const PAGE_CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
 };
 
-// A page built while the Stores couldn't be read is never kept, so the list is
-// back on the first visit after the POS is.
+// While the Stores can't be read, a page is kept for 15 seconds: the list is
+// back soon after the POS is, and a busy site doesn't keep asking a POS that is down.
 export const storePageHeaders = (places: unknown[] | null | undefined) =>
-  places ? PAGE_CACHE_HEADERS : { "Cache-Control": "no-store" };
+  places
+    ? PAGE_CACHE_HEADERS
+    : { "Cache-Control": "public, max-age=0, s-maxage=15" };
 
 interface PageMetaInput {
   description?: string;
