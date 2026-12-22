@@ -84,6 +84,14 @@ describe("POSTStoreSchema — website details", () => {
     expect(issueAt(result, "closes_at")).toBe("Closes after it opens");
   });
 
+  it("keeps the long link a desktop browser's address bar gives", () => {
+    const maps_url = `https://www.google.com/maps/place/Fresclean/@-6.26,106.81,17z/data=${"!3m1".repeat(60)}`;
+    expect(maps_url.length).toBeGreaterThan(255);
+    expect(POSTStoreSchema.parse({ ...baseStore, maps_url }).maps_url).toBe(
+      maps_url
+    );
+  });
+
   it("refuses a Maps link that is not https", () => {
     const result = POSTStoreSchema.safeParse({
       ...baseStore,

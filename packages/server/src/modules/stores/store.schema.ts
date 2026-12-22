@@ -91,7 +91,7 @@ export const POSTStoreSchema = z
             error: "Paste the Store's Google Maps link",
             protocol: /^https$/u,
           })
-          .max(255),
+          .max(1024),
       ])
       .transform((value) => value || null),
     is_pop_up_booth: z.boolean(),
