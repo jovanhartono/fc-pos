@@ -9,7 +9,9 @@ interface GetPublicStoresResponse {
 const STORES_KEPT_FOR_MS = 5 * 60 * 1000;
 let kept: { at: number; stores: PublicStore[] } | undefined;
 
-export const fetchActiveStores = async () => {
+// null when the POS can't be reached and no list was kept: a page then says so,
+// since "No Store is open yet" would be untrue.
+export const fetchActiveStores = async (): Promise<PublicStore[] | null> => {
   if (kept && Date.now() - kept.at < STORES_KEPT_FOR_MS) {
     return kept.stores;
   }
@@ -25,14 +27,7 @@ export const fetchActiveStores = async () => {
     kept = { at: Date.now(), stores: body.data };
     return body.data;
   } catch (error) {
-    // While the POS is down, the last list it gave is still right.
-    if (kept) {
-      return kept.stores;
-    }
-    throw error;
+    console.error("Stores could not be read from the POS", error);
+    return kept?.stores ?? null;
   }
 };
-
-// The landing and Links pages still show everything else while the POS is down.
-export const fetchActiveStoresOrNone = () =>
-  fetchActiveStores().catch(() => [] as PublicStore[]);

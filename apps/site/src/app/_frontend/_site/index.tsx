@@ -8,10 +8,11 @@ import { LandingWork } from "@/components/landing/landing-work";
 import { MembershipTiers } from "@/components/landing/membership-tiers";
 import { TrackForm } from "@/components/landing/track-form";
 import { SectionHead } from "@/components/site/section-head";
+import { NoStores } from "@/components/stores/no-stores";
 import { StoreRows } from "@/components/stores/store-rows";
 import { useEntrances } from "@/hooks/use-entrances";
 import { getLanding } from "@/lib/landing";
-import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
+import { pageMeta, storePageHeaders } from "@/lib/page-meta";
 
 const frontend = getRouteApi("/_frontend");
 
@@ -83,12 +84,10 @@ const HomePage = () => {
             intro={findStore.intro}
             title={findStore.title}
           />
-          {places.length > 0 ? (
+          {places?.length ? (
             <StoreRows boothSentence={boothSentence} places={places} />
           ) : (
-            <p className="border-ink text-soft border-t pt-6">
-              No Store is open yet.
-            </p>
+            <NoStores isUnreachable={!places} />
           )}
         </section>
         <MembershipTiers intro={membership.intro} title={membership.title} />
@@ -107,5 +106,5 @@ export const Route = createFileRoute("/_frontend/_site/")({
       title: "Fresclean · Shoes & Bags Expert",
     }),
   }),
-  headers: () => PAGE_CACHE_HEADERS,
+  headers: ({ loaderData }) => storePageHeaders(loaderData?.places),
 });

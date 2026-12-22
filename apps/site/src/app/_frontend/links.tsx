@@ -8,15 +8,15 @@ import type { StorePlace } from "@/components/stores/store-place";
 import { ButtonLink } from "@/components/ui/button-link";
 import { TextLink } from "@/components/ui/text-link";
 import { useEntrances } from "@/hooks/use-entrances";
-import { fetchActiveStoresOrNone } from "@/lib/active-stores";
+import { fetchActiveStores } from "@/lib/active-stores";
 import { cn } from "@/lib/cn";
-import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
+import { pageMeta, storePageHeaders } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
   const payload = await payloadClient();
   const [stores, page] = await Promise.all([
-    fetchActiveStoresOrNone(),
+    fetchActiveStores(),
     payload.findGlobal({ slug: "links-page", depth: 0 }),
   ]);
   return {
@@ -29,7 +29,7 @@ const getLinksPage = createServerFn({ method: "GET" }).handler(async () => {
       label,
     })),
     moreTitle: page.moreTitle,
-    places: stores.map(toStorePlace),
+    places: stores?.map(toStorePlace) ?? null,
     storesTitle: page.storesTitle,
   };
 });
@@ -115,8 +115,8 @@ const LinksPage = () => {
   const pageRef = useRef<HTMLDivElement>(null);
   useEntrances(pageRef, { isFirstScreenOnly: true });
 
-  const stores = places.filter((place) => !place.isBooth);
-  const booths = places.filter((place) => place.isBooth);
+  const stores = (places ?? []).filter((place) => !place.isBooth);
+  const booths = (places ?? []).filter((place) => place.isBooth);
 
   return (
     <>
@@ -155,7 +155,7 @@ const LinksPage = () => {
             </div>
           </section>
 
-          {places.length > 0 && (
+          {places && places.length > 0 && (
             <section
               aria-labelledby="stores-h"
               className="desk:pt-24 pt-[72px]"
@@ -245,5 +245,5 @@ export const Route = createFileRoute("/_frontend/links")({
       title: "Links · Fresclean",
     }),
   }),
-  headers: () => PAGE_CACHE_HEADERS,
+  headers: ({ loaderData }) => storePageHeaders(loaderData?.places),
 });

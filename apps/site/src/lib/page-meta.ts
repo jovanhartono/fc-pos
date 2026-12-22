@@ -4,6 +4,11 @@ export const PAGE_CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
 };
 
+// A page built while the Stores couldn't be read is never kept, so the list is
+// back on the first visit after the POS is.
+export const storePageHeaders = (places: unknown[] | null | undefined) =>
+  places ? PAGE_CACHE_HEADERS : { "Cache-Control": "no-store" };
+
 interface PageMetaInput {
   description?: string;
   title: string;

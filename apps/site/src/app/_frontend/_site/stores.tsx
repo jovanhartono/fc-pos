@@ -4,11 +4,12 @@ import { useRef } from "react";
 
 import { ClosingHelp } from "@/components/site/closing-help";
 import { SectionHead } from "@/components/site/section-head";
+import { NoStores } from "@/components/stores/no-stores";
 import { StoreFinder } from "@/components/stores/store-finder";
 import { toStorePlace } from "@/components/stores/store-place";
 import { useEntrances } from "@/hooks/use-entrances";
 import { fetchActiveStores } from "@/lib/active-stores";
-import { PAGE_CACHE_HEADERS, pageMeta } from "@/lib/page-meta";
+import { pageMeta, storePageHeaders } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload";
 
 const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
@@ -20,7 +21,7 @@ const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
   return {
     closing: page.closing,
     intro: page.intro,
-    places: stores.map(toStorePlace),
+    places: stores?.map(toStorePlace) ?? null,
     title: page.title,
   };
 });
@@ -40,12 +41,10 @@ const StoresPage = () => {
         className="pt-[clamp(64px,9vw,128px)]"
       >
         <SectionHead as="h1" id="stores-h" intro={intro} title={title} />
-        {places.length > 0 ? (
+        {places?.length ? (
           <StoreFinder boothSentence={boothSentence} places={places} />
         ) : (
-          <p className="border-ink text-soft border-t pt-6">
-            No Store is open yet.
-          </p>
+          <NoStores isUnreachable={!places} />
         )}
       </section>
       <ClosingHelp
@@ -66,5 +65,5 @@ export const Route = createFileRoute("/_frontend/_site/stores")({
       title: "Find a Store · Fresclean",
     }),
   }),
-  headers: () => PAGE_CACHE_HEADERS,
+  headers: ({ loaderData }) => storePageHeaders(loaderData?.places),
 });

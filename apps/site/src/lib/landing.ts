@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { toComparison, toPhoto } from "@/components/comparisons/comparison";
 import { toStorePlace } from "@/components/stores/store-place";
-import { fetchActiveStoresOrNone } from "@/lib/active-stores";
+import { fetchActiveStores } from "@/lib/active-stores";
 import { payloadClient } from "@/lib/payload";
 
 export const getLanding = createServerFn({ method: "GET" }).handler(
@@ -10,7 +10,7 @@ export const getLanding = createServerFn({ method: "GET" }).handler(
     const payload = await payloadClient();
     const [landing, stores] = await Promise.all([
       payload.findGlobal({ slug: "landing", depth: 1 }),
-      fetchActiveStoresOrNone(),
+      fetchActiveStores(),
     ]);
     const { beforeAndAfter, findStore, hero, howItWorks, membership, track } =
       landing;
@@ -47,7 +47,7 @@ export const getLanding = createServerFn({ method: "GET" }).handler(
         title: howItWorks.title,
       },
       membership,
-      places: stores.map(toStorePlace),
+      places: stores?.map(toStorePlace) ?? null,
       services: {
         groups: (landing.services.groups ?? []).map((group) => ({
           names: (group.services ?? []).map((service) => service.name),

@@ -28,8 +28,14 @@ export interface StorePlace {
 // Postgres hands back 09:00:00; the page shows 09:00.
 const toMinuteTime = (time: string) => time.slice(0, 5);
 
+// The POS calls it "Fresclean Booth PIK" for the Receipt; on Fresclean's own
+// site, under a "Drop-off booth" label, it is "PIK".
+const toShortName = (name: string) =>
+  name.replace(/^Fresclean\s+(?:Booth\s+)?/iu, "");
+
 export const toStorePlace = (store: PublicStore, index: number): StorePlace => {
   const kind = store.is_pop_up_booth ? "Drop-off booth" : "Store";
+  const name = toShortName(store.name);
   return {
     address: store.address,
     code: store.code,
@@ -46,8 +52,8 @@ export const toStorePlace = (store: PublicStore, index: number): StorePlace => {
         : null,
     isBooth: store.is_pop_up_booth,
     label: store.area ? `${kind} · ${store.area}` : kind,
-    mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(`Fresclean ${store.name}, ${store.address}`)}&output=embed`,
-    name: store.name,
+    mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(`Fresclean ${name}, ${store.address}`)}&output=embed`,
+    name,
     number: `${String(index + 1).padStart(2, "0")}.`,
     whatsappUrl: `https://wa.me/${store.phone_number.replaceAll(/\D/gu, "")}`,
   };

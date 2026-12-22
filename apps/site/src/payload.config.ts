@@ -4,6 +4,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig } from "payload";
+import type { UploadTransformer } from "payload";
 
 import { Media } from "./collections/media";
 import { Services } from "./collections/services";
@@ -14,6 +15,45 @@ import { LinksPage } from "./globals/links-page";
 import { MemberPage } from "./globals/member-page";
 import { Site } from "./globals/site";
 import { StoresPage } from "./globals/stores-page";
+
+// A comparison tile needs a 640px photo, not the 2160px original a phone on
+// mobile data would otherwise pull twice per tile.
+const photoCopies = sharpTransformer({
+  collections: {
+    media: {
+      variants: [
+        {
+          formatOptions: { format: "webp", options: { quality: 82 } },
+          name: "small",
+          width: 640,
+          withoutEnlargement: true,
+        },
+        {
+          formatOptions: { format: "webp", options: { quality: 82 } },
+          name: "large",
+          width: 1280,
+          withoutEnlargement: true,
+        },
+      ],
+    },
+  },
+});
+
+// Sharp compresses every WebP original again on its way through, and all the
+// old site's photos are WebP. Unless an editor crops it, a photo is kept as uploaded.
+const copiesOnly: UploadTransformer = {
+  ...photoCopies,
+  transformFile: async (args) => {
+    const { cropSize, kind } = args.options as {
+      cropSize?: unknown;
+      kind: string;
+    };
+    if (kind === "main" && !cropSize && !args.doc._transforms?.crop) {
+      return { status: "continue" };
+    }
+    return (await photoCopies.transformFile?.(args)) ?? { status: "continue" };
+  },
+};
 
 export default buildConfig({
   admin: {
@@ -28,34 +68,7 @@ export default buildConfig({
   },
   // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
-  // A comparison tile needs a 640px photo, not the 2160px original a phone on
-  // mobile data would otherwise pull twice per tile.
-  upload: {
-    transformers: [
-      sharpTransformer({
-        collections: {
-          media: {
-            // Format set per copy: set here for the collection, it would
-            // re-encode the uploaded original too.
-            variants: [
-              {
-                formatOptions: { format: "webp", options: { quality: 82 } },
-                name: "small",
-                width: 640,
-                withoutEnlargement: true,
-              },
-              {
-                formatOptions: { format: "webp", options: { quality: 82 } },
-                name: "large",
-                width: 1280,
-                withoutEnlargement: true,
-              },
-            ],
-          },
-        },
-      }),
-    ],
-  },
+  upload: { transformers: [copiesOnly] },
   collections: [Services, Media, Users],
   globals: [
     Site,

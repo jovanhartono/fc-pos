@@ -51,13 +51,11 @@ export const LandingWork = ({
         data-enter
       >
         <div>
-          <p
-            aria-live="polite"
-            className="min-h-[1.3em] text-[19px] leading-[1.3] tracking-[-0.01em]"
-          >
+          <p className="min-h-[1.3em] text-[19px] leading-[1.3] tracking-[-0.01em]">
             {current.serviceName}
           </p>
-          <p className="text-soft desk:min-h-[3.1em] desk:max-w-[340px] mt-1">
+          {/* Two lines' room: the next Service comes up by itself and must not move the page. */}
+          <p className="text-soft desk:max-w-[340px] mt-1 min-h-[3.1em]">
             {current.sentence}
           </p>
         </div>

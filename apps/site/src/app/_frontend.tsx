@@ -40,7 +40,7 @@ const getSite = createServerFn({ method: "GET" }).handler(async () => {
 export const Route = createFileRoute("/_frontend")({
   component: Outlet,
   loader: () => getSite(),
-  // Moving between pages reuses the menu and footer; a reload reads them afresh.
+  // Choosing one Service after another reuses the menu and footer.
   staleTime: 5 * 60 * 1000,
   // The site's pages share one stylesheet; Payload's admin never loads it.
   head: ({ loaderData }) => ({
