@@ -136,6 +136,12 @@ describe("deltaPct", () => {
     // A store's first month must never show Infinity% growth on the card.
     expect(deltaPct(50_000, 0)).toBeNull();
   });
+
+  it("keeps the direction when the previous period was negative", () => {
+    // More Orders went out than came in last month, so Net flow was below zero.
+    expect(deltaPct(-10, -20)).toBe(0.5);
+    expect(deltaPct(-30, -20)).toBe(-0.5);
+  });
 });
 
 describe("jakartaDayOf", () => {

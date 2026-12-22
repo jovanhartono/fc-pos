@@ -339,7 +339,7 @@ export const OrderFilters = ({
         id="orders-search"
         value={values.search ?? ""}
         onDebouncedChange={(next) => onChange({ search: next || undefined })}
-        placeholder="Order ID, customer, phone"
+        placeholder="Order code, customer, phone"
         ariaLabel="Search orders"
         className="min-w-0"
       />

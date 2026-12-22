@@ -1,6 +1,7 @@
 import dayjs, { JAKARTA_TZ } from "@/lib/dayjs";
 
 export const WIRE_FORMAT = "YYYY-MM-DD";
+export const DISPLAY_FORMAT = "D MMM YYYY";
 
 export const jakartaToday = (): string =>
   dayjs().tz(JAKARTA_TZ).format(WIRE_FORMAT);

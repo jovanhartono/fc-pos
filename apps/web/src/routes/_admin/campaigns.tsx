@@ -205,14 +205,6 @@ const columnsFor = ({
     accessorKey: "name",
     header: "Name",
     meta: { kind: "name", width: { percent: 24, minRem: 9 } },
-    cell: ({ row }) => (
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        {row.original.name}
-        {row.original.redemption_mode === "code" && (
-          <span className="text-footnote text-muted-foreground">Voucher</span>
-        )}
-      </span>
-    ),
   },
   {
     id: "discount",

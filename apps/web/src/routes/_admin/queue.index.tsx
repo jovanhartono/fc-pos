@@ -584,7 +584,27 @@ const QueuePage = () => {
 
         <section className="grid min-w-0 gap-2">
           {scope.isAdmin && parsedStoreId === undefined ? (
-            <EmptyState icon={Store01Icon}>Select a store</EmptyState>
+            <EmptyState
+              icon={Store01Icon}
+              action={
+                <StoreSelect
+                  hideLabel
+                  id="queue-empty-store"
+                  onValueChange={(value) => {
+                    if (value) {
+                      applyFilters({
+                        ...appliedFilters,
+                        storeId: Number(value),
+                      });
+                    }
+                  }}
+                  triggerClassName="w-60 max-w-full"
+                  value=""
+                />
+              }
+            >
+              <label htmlFor="queue-empty-store">Select a store</label>
+            </EmptyState>
           ) : null}
 
           {hasQueueItems ? (

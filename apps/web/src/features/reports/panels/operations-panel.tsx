@@ -122,6 +122,7 @@ export const OperationsPanel = ({
           label="Net flow"
           value={numberFormatter.format(summary?.net_flow ?? 0)}
           delta={deltas?.net_flow ?? null}
+          isLowerBetter
           helper="Positive = backlog growing"
         />
         <KpiCard
