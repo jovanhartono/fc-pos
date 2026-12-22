@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/_frontend")({
       { rel: "stylesheet", href: siteCss },
       {
         rel: "preload",
-        href: "/fonts/inter-tight-latin.woff2",
+        href: interTight,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

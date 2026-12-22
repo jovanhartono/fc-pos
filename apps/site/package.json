@@ -12,6 +12,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@payloadcms/db-postgres": "4.0.0-beta.12",
     "@payloadcms/graphql": "4.0.0-beta.12",
