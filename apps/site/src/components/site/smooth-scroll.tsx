@@ -8,11 +8,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother);
 
-interface SmoothScrollProps {
-  children: ReactNode;
-}
-
-export const SmoothScroll = ({ children }: SmoothScrollProps) => {
+const Smoother = () => {
   useGSAP(() => {
     if (prefersReducedMotion()) {
       return;
@@ -62,9 +58,20 @@ export const SmoothScroll = ({ children }: SmoothScrollProps) => {
     };
   });
 
-  return (
+  return null;
+};
+
+interface SmoothScrollProps {
+  children: ReactNode;
+}
+
+// GSAP wants the smoother made before any page's scroll animations. React sets
+// up what comes first on the page first, so Smoother stays above the content.
+export const SmoothScroll = ({ children }: SmoothScrollProps) => (
+  <>
+    <Smoother />
     <div id="smooth-wrapper">
       <div id="smooth-content">{children}</div>
     </div>
-  );
-};
+  </>
+);

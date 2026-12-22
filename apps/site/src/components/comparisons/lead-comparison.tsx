@@ -1,5 +1,5 @@
 import { gsap } from "gsap";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { Comparison } from "@/components/comparisons/comparison";
@@ -49,10 +49,6 @@ export const LeadComparison = ({
     stack?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
     stack?.setAttribute("aria-valuetext", p > 0.5 ? "After" : "Before");
   });
-  // The on-screen watcher starts the loop long after this render; it must
-  // move on from the Service shown then, not the one shown at first.
-  const onPlayedRef = useRef(onPlayed);
-  onPlayedRef.current = onPlayed;
   const loop = useRef<gsap.core.Timeline | null>(null);
   const isInView = useRef(false);
   const isSteering = useRef(false);
@@ -73,10 +69,10 @@ export const LeadComparison = ({
     loop.current = gsap
       .timeline()
       .to(state.current, { ...sweep, duration: 0.6, overwrite: true, p: 0 });
-    if (onPlayedRef.current) {
+    if (onPlayed) {
       loop.current
         .to(state.current, { ...sweep, delay: 0.5, p: 1 })
-        .call(() => onPlayedRef.current?.(), undefined, "+=1.6");
+        .call(onPlayed, undefined, "+=1.6");
       return true;
     }
     loop.current.add(
@@ -103,14 +99,23 @@ export const LeadComparison = ({
   };
 
   // A new Service starts its comparison over from before.
-  useEffect(() => {
+  const startOver = useEffectEvent(() => {
     gsap.killTweensOf(state.current);
     state.current.p = 0;
     paint();
     if (!startLoop()) {
       go(0.5, 1.1);
     }
-  }, [comparisons[shown]?.id]);
+  });
+  const shownId = comparisons[shown]?.id;
+  useEffect(() => {
+    startOver();
+  }, [shownId]);
+
+  const onScrolledTo = useEffectEvent((isVisible: boolean) => {
+    isInView.current = isVisible;
+    startLoop();
+  });
 
   useEffect(() => {
     const stack = stackRef.current;
@@ -118,16 +123,13 @@ export const LeadComparison = ({
       return;
     }
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        isInView.current = Boolean(entry?.isIntersecting);
-        startLoop();
-      },
+      ([entry]) => onScrolledTo(Boolean(entry?.isIntersecting)),
       { threshold: 0.4 }
     );
     observer.observe(stack);
     return () => {
       observer.disconnect();
-      stopLoop();
+      loop.current?.kill();
       clearTimeout(idleTimer.current);
     };
   }, []);

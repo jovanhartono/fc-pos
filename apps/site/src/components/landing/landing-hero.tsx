@@ -24,10 +24,10 @@ export const LandingHero = ({ photos, sentence }: LandingHeroProps) => {
   const heroRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
-    () => {
+    (_context, contextSafe) => {
       const shelf = gsap.utils.toArray<HTMLImageElement>("img");
       const targets = gsap.utils.toArray<HTMLElement>("[data-intro]");
-      if (prefersReducedMotion()) {
+      if (!contextSafe || prefersReducedMotion()) {
         gsap.set(targets, { autoAlpha: 1 });
         return;
       }
@@ -47,7 +47,7 @@ export const LandingHero = ({ photos, sentence }: LandingHeroProps) => {
       // Waits for the fonts and the Items, so no letter shows in a fallback
       // font and no Item pops in late; after 4 seconds it starts anyway.
       let hasStarted = false;
-      const start = () => {
+      const start = contextSafe(() => {
         if (hasStarted) {
           return;
         }
@@ -76,14 +76,18 @@ export const LandingHero = ({ photos, sentence }: LandingHeroProps) => {
           .set("[data-intro=actions]", { autoAlpha: 1 }, "<");
         gsap.set("[data-intro=shelf]", { autoAlpha: 1 });
         ScrollTrigger.refresh();
-      };
+      });
       Promise.all([
         document.fonts.ready,
         ...shelf.map((photo) => photo.decode().catch(() => null)),
       ])
-        .then(start)
-        .catch(start);
-      setTimeout(start, 4000);
+        .then(() => start())
+        .catch(() => start());
+      const latest = setTimeout(start, 4000);
+      return () => {
+        hasStarted = true;
+        clearTimeout(latest);
+      };
     },
     { scope: heroRef }
   );

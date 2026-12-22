@@ -1,3 +1,5 @@
+import type { Dispatch, SetStateAction } from "react";
+
 import type { Comparison } from "@/components/comparisons/comparison";
 import { LeadComparison } from "@/components/comparisons/lead-comparison";
 import { SectionHead } from "@/components/site/section-head";
@@ -6,7 +8,7 @@ import { cn } from "@/lib/cn";
 interface LandingWorkProps {
   comparisons: Comparison[];
   intro: string;
-  onPick: (index: number) => void;
+  onPick: Dispatch<SetStateAction<number>>;
   shown: number;
   title: string;
 }
@@ -37,7 +39,7 @@ export const LandingWork = ({
           comparisons={comparisons}
           onPlayed={
             comparisons.length > 1
-              ? () => onPick((shown + 1) % comparisons.length)
+              ? () => onPick((index) => (index + 1) % comparisons.length)
               : undefined
           }
           photoClassName="drop-shadow-[0_16px_18px_rgb(0_0_0/0.13)]"
