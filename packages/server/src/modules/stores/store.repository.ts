@@ -22,10 +22,15 @@ export const listActiveStores = () =>
   db.query.storesTable.findMany({
     columns: {
       address: true,
+      area: true,
+      closes_at: true,
       code: true,
+      is_pop_up_booth: true,
       latitude: true,
       longitude: true,
+      maps_url: true,
       name: true,
+      opens_at: true,
       phone_number: true,
     },
     where: { is_active: true },

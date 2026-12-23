@@ -102,9 +102,7 @@ const DateTimeInput = ({
         aria-label={`${label} time`}
         value={time}
         onChange={(event) => update({ date, time: event.target.value })}
-        // Safari on iPhone sizes the native picker to its own text and runs it
-        // past the dialog's edge, so the admin can't reach Save.
-        className="w-28 appearance-none dark:scheme-dark [&::-webkit-date-and-time-value]:text-left"
+        className="w-28"
         aria-invalid={isInvalid}
         disabled={isDisabled}
       />

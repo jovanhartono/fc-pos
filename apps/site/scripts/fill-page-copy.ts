@@ -51,7 +51,7 @@ await fill("site", () => ({
   findStoreLabel: "Find a Store",
   instagramUrl: "https://www.instagram.com/fresclean_id/",
   menu: [
-    { href: "/before-and-after", label: "Before and after" },
+    { href: "/#work", label: "Before and after" },
     { href: "/member", label: "Membership" },
     { href: "/#track", label: "Track your Order" },
     { href: "/stores", label: "Stores" },
@@ -294,7 +294,7 @@ await fill("links-page", () => ({
   moreLinks: [
     { href: "/", label: "The website" },
     { href: "/stores", label: "Find a Store" },
-    { href: "/before-and-after", label: "Before and after" },
+    { href: "/#work", label: "Before and after" },
     { href: "/#track", label: "Track your Order" },
     { href: "/member", label: "Membership", notOpenYet: true },
     { href: "https://www.instagram.com/fresclean_id/", label: "Instagram" },

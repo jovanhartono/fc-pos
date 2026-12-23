@@ -29,6 +29,11 @@ const defaultForm: StoreFormState = {
   latitude: "",
   longitude: "",
   is_active: true,
+  area: "",
+  maps_url: "",
+  is_pop_up_booth: false,
+  opens_at: "",
+  closes_at: "",
 };
 
 interface StoreFormProps {
@@ -178,6 +183,80 @@ export const StoreForm = ({
             </Field>
           )}
         />
+        <Controller
+          name="area"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="col-span-full">
+              <FieldLabel htmlFor="store-area">Area</FieldLabel>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                id="store-area"
+                placeholder="e.g. Jakarta Selatan"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="maps_url"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="col-span-full">
+              <FieldLabel htmlFor="store-maps-url">Google Maps link</FieldLabel>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                id="store-maps-url"
+                type="url"
+                inputMode="url"
+                placeholder="e.g. https://maps.app.goo.gl/…"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="opens_at"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="store-opens-at">Opens</FieldLabel>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                id="store-opens-at"
+                type="time"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="closes_at"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="store-closes-at">Closes</FieldLabel>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                id="store-closes-at"
+                type="time"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
         <SwitchList>
           <Controller
             name="is_active"
@@ -189,6 +268,20 @@ export const StoreForm = ({
                 id="store-active"
                 onCheckedChange={(checked) => field.onChange(checked)}
                 title="Active"
+              />
+            )}
+          />
+          <Controller
+            name="is_pop_up_booth"
+            control={form.control}
+            render={({ field }) => (
+              <SwitchRow
+                checked={field.value}
+                description="Shown as a drop-off booth on the website"
+                disabled={isSubmitting}
+                id="store-pop-up-booth"
+                onCheckedChange={(checked) => field.onChange(checked)}
+                title="Pop-up booth"
               />
             )}
           />

@@ -152,6 +152,11 @@ const storeBody = {
   latitude: -6.2,
   longitude: 106.8,
   is_active: true,
+  area: "Jakarta Selatan",
+  maps_url: "",
+  is_pop_up_booth: false,
+  opens_at: "09:00",
+  closes_at: "21:00",
 };
 
 const createStoreAs = (user: AuthUser) =>

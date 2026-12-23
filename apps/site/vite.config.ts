@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { withPayload } from "@payloadcms/tanstack-start";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import rsc from "@vitejs/plugin-rsc";
@@ -22,11 +23,16 @@ if (!posApiUrl) {
   throw new Error("POS_API_URL is required");
 }
 const noindex = { headers: { "X-Robots-Tag": "noindex, nofollow" } };
+const beforeAndAfterSection = { redirect: "/#work" };
 
 export default defineConfig(
   withPayload(
     ({ pluginOptions }) => ({
+      resolve: {
+        alias: { "@": path.resolve(import.meta.dirname, "src") },
+      },
       plugins: [
+        tailwindcss(),
         rsc(pluginOptions.rsc),
         tanstackStart(pluginOptions.tanstackStart),
         viteReact(pluginOptions.react),
@@ -37,6 +43,9 @@ export default defineConfig(
             "/api/**": { proxy: `${posApiUrl}/api/**` },
             "/admin/**": noindex,
             "/cms-api/**": noindex,
+            // The old site's Service links on Google, and menu buttons saved in Payload.
+            "/before-and-after": beforeAndAfterSection,
+            "/services/**": beforeAndAfterSection,
           },
         }),
       ],

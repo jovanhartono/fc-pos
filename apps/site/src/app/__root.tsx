@@ -2,6 +2,8 @@ import { withPayloadRoot } from "@payloadcms/tanstack-start/client";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { NotFoundPage } from "@/components/site/not-found-page";
+
 interface RootShellProps {
   children: ReactNode;
 }
@@ -21,5 +23,6 @@ const RootShell = ({ children }: RootShellProps) => (
 );
 
 export const Route = createRootRoute({
+  notFoundComponent: NotFoundPage,
   shellComponent: withPayloadRoot(RootShell),
 });

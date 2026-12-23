@@ -1,0 +1,213 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a0bf61b8-227c-4d87-bb26-71b3e2d5d644",
+  "prevIds": [
+    "b435922f-bf6e-4fcd-a576-b409df1d5ac9"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "area"
+      ],
+      "writes": [
+        "s|col|public.stores.area",
+        "n|col|public.stores.area",
+        "e|col|public.stores.area"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "closes_at"
+      ],
+      "writes": [
+        "s|col|public.stores.closes_at",
+        "n|col|public.stores.closes_at",
+        "e|col|public.stores.closes_at"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "is_pop_up_booth"
+      ],
+      "writes": [
+        "s|col|public.stores.is_pop_up_booth",
+        "n|col|public.stores.is_pop_up_booth",
+        "e|col|public.stores.is_pop_up_booth"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "maps_url"
+      ],
+      "writes": [
+        "s|col|public.stores.maps_url",
+        "n|col|public.stores.maps_url",
+        "e|col|public.stores.maps_url"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "opens_at"
+      ],
+      "writes": [
+        "s|col|public.stores.opens_at",
+        "n|col|public.stores.opens_at",
+        "e|col|public.stores.opens_at"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stores"
+      ],
+      "writes": [
+        "s|ck|public.stores.hours_both_or_neither_check",
+        "n|ck|public.stores.hours_both_or_neither_check",
+        "e|ck|public.stores.hours_both_or_neither_check",
+        "n|con|public.stores.hours_both_or_neither_check"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public",
+        "n|col|public.stores.opens_at",
+        "n|col|public.stores.closes_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "area",
+        "type": "varchar(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "closes_at",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "is_pop_up_booth",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "maps_url",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "opens_at",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "hours_both_or_neither_check",
+        "value": "(\"opens_at\" IS NULL) = (\"closes_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

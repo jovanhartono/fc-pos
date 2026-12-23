@@ -1,6 +1,7 @@
 import type { GlobalConfig } from "payload";
 
-// The page lists every Service's comparisons; this is only its wording.
+// The page is gone from the site. This and the Services collection stay so its
+// wording and 500 pairs of photos aren't dropped from the database.
 export const BeforeAndAfterPage: GlobalConfig = {
   slug: "before-and-after-page",
   access: { read: () => true },

@@ -2,7 +2,9 @@ import path from "node:path";
 
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { s3Storage } from "@payloadcms/storage-s3";
+import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig } from "payload";
+import type { UploadTransformer } from "payload";
 
 import { Media } from "./collections/media";
 import { Services } from "./collections/services";
@@ -13,6 +15,40 @@ import { LinksPage } from "./globals/links-page";
 import { MemberPage } from "./globals/member-page";
 import { Site } from "./globals/site";
 import { StoresPage } from "./globals/stores-page";
+
+// A comparison needs small photos, not the two 2160px originals a phone on
+// mobile data would otherwise pull.
+const photoCopies = sharpTransformer({
+  collections: {
+    media: {
+      variants: [
+        {
+          formatOptions: { format: "webp", options: { quality: 82 } },
+          name: "small",
+          width: 640,
+          withoutEnlargement: true,
+        },
+        {
+          formatOptions: { format: "webp", options: { quality: 82 } },
+          name: "large",
+          width: 1280,
+          withoutEnlargement: true,
+        },
+      ],
+    },
+  },
+});
+
+// Sharp compresses every WebP original again on its way through, and all the
+// old site's photos are WebP. Unless an editor crops it, a photo is kept as uploaded.
+const copiesOnly: UploadTransformer = {
+  ...photoCopies,
+  transformFile: async (args) => {
+    const isCropped = Boolean(args.doc._transforms?.crop);
+    const cropped = isCropped && (await photoCopies.transformFile?.(args));
+    return cropped || { status: "continue" };
+  },
+};
 
 export default buildConfig({
   admin: {
@@ -27,6 +63,9 @@ export default buildConfig({
   },
   // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
+  // Nothing here uses GraphQL, and leaving it on gives the public a second way to query.
+  graphQL: { disable: true },
+  upload: { transformers: [copiesOnly] },
   collections: [Services, Media, Users],
   globals: [
     Site,

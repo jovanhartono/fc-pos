@@ -1,0 +1,1 @@
+ALTER TABLE "stores" ALTER COLUMN "maps_url" SET DATA TYPE varchar(1024) USING "maps_url"::varchar(1024);
