@@ -60,9 +60,9 @@ export const VoucherCodeEntry = ({
   });
 
   // An applied code keeps the field, so the cashier can still remove it.
-  if (
-    !(liveVoucherQuery.data?.has_live_voucher || appliedVouchers.length > 0)
-  ) {
+  if (!(
+    liveVoucherQuery.data?.has_live_voucher || appliedVouchers.length > 0
+  )) {
     return null;
   }
 
