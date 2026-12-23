@@ -6,7 +6,10 @@ import {
   serverFunctionHandler,
 } from "./_payload/server.functions";
 
+import adminFontsCss from "@/styles/admin-fonts.css?url";
+
 export const Route = createFileRoute("/_payload")({
+  head: () => ({ links: [{ rel: "stylesheet", href: adminFontsCss }] }),
   ...payloadLayoutRoute({
     load: getLayoutDataFn,
     serverFunction: serverFunctionHandler,

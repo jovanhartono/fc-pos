@@ -1,0 +1,19 @@
+/* Payload's admin names these two fonts but leaves loading them to the site.
+   Without them its labels fall back to Times. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2")
+    format("woff2");
+}
