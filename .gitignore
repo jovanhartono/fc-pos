@@ -3,8 +3,7 @@ node_modules
 
 # turbo
 .turbo
-.env
-.env.*
+.env*
 !.env.example
 !apps/web/.env.production
 dist
