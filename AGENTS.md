@@ -21,6 +21,8 @@ A change is done when the last three pass from the repo root. The pre-commit hoo
 
 **Dependency pins:** `bun update --latest` downgrades packages on an `rc` dist-tag. drizzle-orm/drizzle-kit stay pinned at `1.0.0-rc.5`; bump them by hand, on purpose. `oxc-transform-react` (the React Compiler, `apps/web`) must stay in `@vitejs/plugin-react`'s peer range; bump the two together. `payload` and every `@payloadcms/*` package (`apps/site`) stay on one exact beta version; bump them together, by hand.
 
+**Bun versions:** laptops run 1.5, production runs 1.4. Keep `bunVersion` in both `vercel.json` files at `1.4.x` until Vercel's Bun runtime docs list `1.5.x`; before that, a `1.5.x` deploy succeeds but runs Bun 1.3 (checked 2026-12-23). `@types/bun` stays on `~1.4` so code using a 1.5-only API fails type-check, not production.
+
 ## Environment Variables
 
 Server variables, including the laptop-only `DATABASE_URL_DEV` / `DATABASE_URL_PROD`, are in `packages/server/.env.example`.

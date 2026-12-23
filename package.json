@@ -28,8 +28,9 @@
   "lint-staged": {
     "*": "bunx ultracite fix"
   },
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "catalog": {
+    "@types/bun": "~1.4.4",
     "dayjs": "^1.11.23",
     "zod": "^4.6.7",
     "typescript": "^7.0.2",
