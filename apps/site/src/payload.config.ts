@@ -44,14 +44,9 @@ const photoCopies = sharpTransformer({
 const copiesOnly: UploadTransformer = {
   ...photoCopies,
   transformFile: async (args) => {
-    const { cropSize, kind } = args.options as {
-      cropSize?: unknown;
-      kind: string;
-    };
-    if (kind === "main" && !cropSize && !args.doc._transforms?.crop) {
-      return { status: "continue" };
-    }
-    return (await photoCopies.transformFile?.(args)) ?? { status: "continue" };
+    const isCropped = Boolean(args.doc._transforms?.crop);
+    const cropped = isCropped && (await photoCopies.transformFile?.(args));
+    return cropped || { status: "continue" };
   },
 };
 
@@ -68,6 +63,8 @@ export default buildConfig({
   },
   // /api belongs to the POS, forwarded so pages that sign in later stay on this address.
   routes: { api: "/cms-api" },
+  // Nothing here uses GraphQL, and leaving it on gives the public a second way to query.
+  graphQL: { disable: true },
   upload: { transformers: [copiesOnly] },
   collections: [Services, Media, Users],
   globals: [

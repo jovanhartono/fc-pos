@@ -15,12 +15,15 @@
 - `POS_API_URL` - the POS address. Read at build time too, so changing it needs a redeploy
 - `CDN_BASE_URL`, `S3_*` - the same values as the POS in that environment. Uploads land under `site/media/` with no `dev/`/`prod/` prefix: the bucket already says which environment, and the photo sweep only lists `<env>/orders/`
 
-Runs on port 3000, reading `.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`). `bun --env-file=X` loads only X, with no fallback to `.env`.
+Runs on port 3000, reading `.env` (see `.env.example`; the storage lines are the same as `packages/server/.env`). `bun --env-file=X scripts/…` loads only X, with no fallback to `.env`; Payload's own commands do fall back to it.
+
+Everything runs on Bun, locally and on Vercel: keep `bun --bun` in the scripts, or `vite` and `payload` start on Node. `patches/payload@…` lets this Payload load on Bun; drop it once payloadcms/payload#20651 is in the version we use.
 
 ## Payload
 
 - Payload never pushes its schema: change a collection or global, then `bun run payload migrate:create` and `bun run payload migrate`, and commit the migration. Without a TTY, `migrate:create`'s rename prompts need `script -q /dev/null` with a piped `\r`.
 - Scripts on the local API pass `overrideAccess: true` (see `scripts/fill-page-copy.ts`). Versions are on by default in Payload 4.
+- GraphQL is off in `payload.config.ts`; nothing uses it. The `graphql` package stays because Payload requires it.
 
 ## Pages
 

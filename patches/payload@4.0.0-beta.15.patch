@@ -1,0 +1,23 @@
+diff --git a/dist/cli/runtime/cloudflareWorkers/index.js b/dist/cli/runtime/cloudflareWorkers/index.js
+index 7a488d4460972720f64657e25c321ed4a760c337..ad96756adef52b7a3c6b43802d5f9db291d2534c 100644
+--- a/dist/cli/runtime/cloudflareWorkers/index.js
++++ b/dist/cli/runtime/cloudflareWorkers/index.js
+@@ -1,4 +1,4 @@
+-import { registerHooks } from 'node:module';
++import * as nodeModule from 'node:module';
+ /**
+  * Lets the Payload config import `cloudflare:workers` when the CLI runs in Node.
+  *
+@@ -11,8 +11,11 @@ import { registerHooks } from 'node:module';
+  * Node only loads the shim, and wrangler only starts a local workerd, if
+  * something imports `cloudflare:workers`. Miniflare stops workerd when the CLI exits.
+  */ export const registerCloudflareWorkersShim = ()=>{
++    if (typeof nodeModule.registerHooks !== 'function') {
++        return;
++    }
+     const shimURL = new URL('./shim.js', import.meta.url).href;
+-    registerHooks({
++    nodeModule.registerHooks({
+         resolve: (specifier, context, nextResolve)=>specifier === 'cloudflare:workers' ? {
+                 shortCircuit: true,
+                 url: shimURL
