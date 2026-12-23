@@ -8,7 +8,6 @@ import { StoreFinder } from "@/components/stores/store-finder";
 import { toStorePlace } from "@/components/stores/store-place";
 import { useEntrances } from "@/hooks/use-entrances";
 import { fetchActiveStores } from "@/lib/active-stores.server";
-import { withListingMap } from "@/lib/map-listing.server";
 import { pageMeta, storePageHeaders } from "@/lib/page-meta";
 import { payloadClient } from "@/lib/payload.server";
 
@@ -20,9 +19,7 @@ const getStoresPage = createServerFn({ method: "GET" }).handler(async () => {
   ]);
   return {
     intro: page.intro,
-    places:
-      stores &&
-      (await Promise.all(stores.map(toStorePlace).map(withListingMap))),
+    places: stores?.map(toStorePlace) ?? null,
     title: page.title,
   };
 });

@@ -28,6 +28,7 @@ export const listActiveStores = () =>
       is_pop_up_booth: true,
       latitude: true,
       longitude: true,
+      maps_embed_url: true,
       maps_url: true,
       name: true,
       opens_at: true,

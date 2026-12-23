@@ -31,6 +31,7 @@ const defaultForm: StoreFormState = {
   is_active: true,
   area: "",
   maps_url: "",
+  maps_embed_url: "",
   is_pop_up_booth: false,
   opens_at: "",
   closes_at: "",
@@ -214,6 +215,26 @@ export const StoreForm = ({
                 type="url"
                 inputMode="url"
                 placeholder="e.g. https://maps.app.goo.gl/…"
+                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="maps_embed_url"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="col-span-full">
+              <FieldLabel htmlFor="store-maps-embed">
+                Google Maps embed
+              </FieldLabel>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                id="store-maps-embed"
+                placeholder='e.g. <iframe src="https://www.google.com/maps/embed…'
                 aria-invalid={fieldState.invalid}
                 disabled={isSubmitting}
               />

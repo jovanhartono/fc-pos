@@ -14,6 +14,24 @@ const hourSchema = z
   })
   .transform((value) => value || null);
 
+// Google's "Embed a map" gives a whole <iframe> tag. Only its address is kept,
+// and only Google's, because the website opens whatever is saved here.
+const mapsEmbedSchema = z
+  .string()
+  .nullable()
+  .transform((value) =>
+    (value?.match(/src="(?<src>[^"]+)"/u)?.groups?.src ?? value ?? "").trim()
+  )
+  .pipe(
+    z
+      .string()
+      .max(2048)
+      .regex(/^(?:https:\/\/www\.google\.com\/maps\/embed\?pb=[^\s"'<>]+)?$/u, {
+        error: "Paste the code from Google's Embed a map",
+      })
+  )
+  .transform((value) => value || null);
+
 interface StoreHours {
   closes_at?: string | null;
   opens_at?: string | null;
@@ -94,6 +112,8 @@ export const POSTStoreSchema = z
           .max(1024),
       ])
       .transform((value) => value || null),
+    // Optional: a POS tab opened before this field existed doesn't send it.
+    maps_embed_url: mapsEmbedSchema.optional(),
     is_pop_up_booth: z.boolean(),
     opens_at: hourSchema,
     closes_at: hourSchema,
@@ -108,6 +128,7 @@ export const PUTStoreSchema = createUpdateSchema(storesTable)
     longitude: POSTStoreSchema.shape.longitude.optional(),
     area: POSTStoreSchema.shape.area.optional(),
     maps_url: POSTStoreSchema.shape.maps_url.optional(),
+    maps_embed_url: mapsEmbedSchema.optional(),
     opens_at: hourSchema.optional(),
     closes_at: hourSchema.optional(),
   })

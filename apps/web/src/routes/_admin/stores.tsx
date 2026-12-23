@@ -109,6 +109,7 @@ const StoresPage = () => {
             is_active: store.is_active,
             area: store.area ?? "",
             maps_url: store.maps_url ?? "",
+            maps_embed_url: store.maps_embed_url ?? "",
             is_pop_up_booth: store.is_pop_up_booth,
             // Postgres hands back 09:00:00; the time field takes 09:00.
             opens_at: store.opens_at?.slice(0, 5) ?? "",

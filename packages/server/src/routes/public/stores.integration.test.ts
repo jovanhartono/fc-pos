@@ -41,6 +41,7 @@ it("lists only Active Stores, without their ids or status", async () => {
         is_pop_up_booth: false,
         latitude: "-6.26000000",
         longitude: "106.81000000",
+        maps_embed_url: null,
         maps_url: null,
         name: "Fresclean Kemang",
         opens_at: null,

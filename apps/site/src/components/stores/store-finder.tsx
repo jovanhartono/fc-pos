@@ -8,6 +8,7 @@ import { StoreFacts } from "@/components/stores/store-facts";
 import { nearestFirst } from "@/components/stores/store-place";
 import type { StorePlace } from "@/components/stores/store-place";
 import { ButtonLink } from "@/components/ui/button-link";
+import { cn } from "@/lib/cn";
 import type { Coordinates } from "@/lib/distance";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -30,18 +31,27 @@ const isShown = (place: StorePlace, show: Show) =>
   show === "all" || (show === "booth") === place.isBooth;
 
 interface MapFrameProps {
+  className: string;
+  isReady: boolean;
   place: StorePlace;
 }
 
-const MapFrame = ({ place }: MapFrameProps) => (
-  <iframe
-    className="absolute inset-0 size-full border-0 contrast-105 grayscale"
-    loading="lazy"
-    referrerPolicy="no-referrer-when-downgrade"
-    src={place.mapEmbedUrl}
-    title={`Map of ${place.name}`}
-  />
-);
+// A Store whose map isn't pasted yet shows none, rather than a guess.
+const MapFrame = ({ className, isReady, place }: MapFrameProps) =>
+  place.mapEmbedUrl && (
+    <div className={cn("bg-wash relative aspect-[16/10]", className)}>
+      {isReady && (
+        <iframe
+          className="absolute inset-0 size-full border-0 contrast-105 grayscale"
+          key={place.code}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          src={place.mapEmbedUrl}
+          title={`Map of ${place.name}`}
+        />
+      )}
+    </div>
+  );
 
 export const StoreFinder = ({
   boothSentence,
@@ -110,6 +120,12 @@ export const StoreFinder = ({
   const shownPlaces = places.filter((place) => isShown(place, show));
   const chosen =
     shownPlaces.find((place) => place.code === chosenCode) ?? shownPlaces[0];
+  // The panel is a map shorter for a Store without one, which moves the point
+  // where it lets go.
+  const hasMap = Boolean(chosen?.mapEmbedUrl);
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [hasMap]);
   const hasBothKinds =
     places.some((place) => place.isBooth) &&
     places.some((place) => !place.isBooth);
@@ -221,9 +237,7 @@ export const StoreFinder = ({
               </p>
               <StoreFacts boothSentence={boothSentence} place={chosen} />
             </div>
-            <div className="bg-wash relative mt-6 aspect-[16/10]">
-              {isMapReady && <MapFrame key={chosen.code} place={chosen} />}
-            </div>
+            <MapFrame className="mt-6" isReady={isMapReady} place={chosen} />
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <ButtonLink href={chosen.directionsUrl} isSolid>
                 Directions
@@ -287,9 +301,11 @@ export const StoreFinder = ({
                   Chat on WhatsApp
                 </ButtonLink>
               </div>
-              <div className="bg-wash relative mt-4 aspect-[16/10]">
-                {openedCodes.includes(place.code) && <MapFrame place={place} />}
-              </div>
+              <MapFrame
+                className="mt-4"
+                isReady={openedCodes.includes(place.code)}
+                place={place}
+              />
             </div>
           </details>
         ))}

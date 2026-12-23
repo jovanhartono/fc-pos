@@ -13,10 +13,15 @@ const baseStore = {
   is_active: true,
   area: "",
   maps_url: "",
+  maps_embed_url: "",
   is_pop_up_booth: false,
   opens_at: "",
   closes_at: "",
 };
+
+const EMBED_URL =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.3!2d106.6!3d-6.29!3m3!1m2!1s0x2e69e5c1338b5f83%3A0x9efe88d0496ff6d5!2sFresclean!5e0!3m2!1sen!2sid!4v1";
+const EMBED_CODE = `<iframe src="${EMBED_URL}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
 
 const issueAt = (
   result: ReturnType<typeof POSTStoreSchema.safeParse>,
@@ -32,6 +37,7 @@ describe("POSTStoreSchema — website details", () => {
     expect(result).toMatchObject({
       area: null,
       maps_url: null,
+      maps_embed_url: null,
       opens_at: null,
       closes_at: null,
     });
@@ -99,6 +105,32 @@ describe("POSTStoreSchema — website details", () => {
     });
     expect(issueAt(result, "maps_url")).toBe(
       "Paste the Store's Google Maps link"
+    );
+  });
+
+  it("keeps only the map address from the code Google gives", () => {
+    const checkedInBrowser = POSTStoreSchema.parse({
+      ...baseStore,
+      maps_embed_url: ` ${EMBED_CODE} `,
+    });
+    expect(checkedInBrowser.maps_embed_url).toBe(EMBED_URL);
+    expect(POSTStoreSchema.parse(checkedInBrowser).maps_embed_url).toBe(
+      EMBED_URL
+    );
+  });
+
+  it.each([
+    ["the share link", "https://maps.app.goo.gl/v36TQbQ8x38o5SAi9"],
+    ["another site", '<iframe src="https://example.com/maps/embed"></iframe>'],
+    ["a half-copied code", EMBED_CODE.slice(EMBED_CODE.indexOf("https"))],
+    [
+      "a look-alike address",
+      "https://www.google.com.example.com/maps/embed?pb=!1",
+    ],
+  ])("refuses %s as the map", (_, maps_embed_url) => {
+    const result = POSTStoreSchema.safeParse({ ...baseStore, maps_embed_url });
+    expect(issueAt(result, "maps_embed_url")).toBe(
+      "Paste the code from Google's Embed a map"
     );
   });
 });

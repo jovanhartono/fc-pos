@@ -1,0 +1,1 @@
+ALTER TABLE "stores" ADD COLUMN "maps_embed_url" varchar(2048);
