@@ -16,8 +16,8 @@ import { MemberPage } from "./globals/member-page";
 import { Site } from "./globals/site";
 import { StoresPage } from "./globals/stores-page";
 
-// A comparison tile needs a 640px photo, not the 2160px original a phone on
-// mobile data would otherwise pull twice per tile.
+// A comparison needs small photos, not the two 2160px originals a phone on
+// mobile data would otherwise pull.
 const photoCopies = sharpTransformer({
   collections: {
     media: {

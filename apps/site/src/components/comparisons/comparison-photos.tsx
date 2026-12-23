@@ -5,7 +5,6 @@ interface ComparisonPhotosProps {
   "aria-hidden"?: boolean;
   className?: string;
   comparison: Comparison;
-  isFirstScreen?: boolean;
   photoClassName?: string;
   sizes: string;
 }
@@ -14,7 +13,6 @@ export const ComparisonPhotos = ({
   "aria-hidden": isHidden,
   className,
   comparison,
-  isFirstScreen = false,
   photoClassName,
   sizes,
 }: ComparisonPhotosProps) => (
@@ -28,9 +26,8 @@ export const ComparisonPhotos = ({
           alt={photo.alt}
           className={cn("object-contain", photoClassName)}
           decoding="async"
-          fetchPriority={isFirstScreen ? "high" : undefined}
           height={photo.height}
-          loading={isFirstScreen ? undefined : "lazy"}
+          loading="lazy"
           sizes={sizes}
           src={photo.url}
           srcSet={photo.srcSet}

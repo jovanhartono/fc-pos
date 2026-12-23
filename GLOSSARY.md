@@ -182,7 +182,7 @@ A multi-store shop that cleans, restores and repairs footwear, bags, hats and lu
 
 **Counter**: The screen showing one Store's state right now, for everyone who works there: waiting work and the ready estimate per Category, Orders with Items ready for pickup waiting for their Customer, fully ready or not, and the Complaints and QC rejects still pending. The Day close sits beside it. _Avoid_: Dashboard (Home only launches pages), Today page
 
-**Website**: The public site at fresclean.id, its words and photos edited in Payload: the landing page, Before and after with a page per Service at `/services/<slug>` (the old site's addresses), Find a Store (Active Stores only, read from the POS), the Links page at `/links` (replacing link.fresclean.id), and later the Member page and the Track page. _Avoid_: CMS (Payload is the tool, not the site), landing (only its home page)
+**Website**: The public site at fresclean.id, its words and photos edited in Payload: the landing page, Find a Store (Active Stores only, read from the POS), the Links page at `/links` (replacing link.fresclean.id), and later the Member page and the Track page. _Avoid_: CMS (Payload is the tool, not the site), landing (only its home page)
 
 **Member page**: The public page where a Customer joins and a Member sees their Tier, Points and Birthday reward, signed in with a Phone code. _Avoid_: Customer portal, account page, profile (that is a User's page)
 

@@ -2,7 +2,6 @@ import { cn } from "@/lib/cn";
 
 interface ComparisonBarProps {
   className?: string;
-  label?: string;
   onPick: (p: number) => void;
   wordClassName: string;
 }
@@ -10,15 +9,10 @@ interface ComparisonBarProps {
 // The word for the side on show turns black through the parent's data-state.
 export const ComparisonBar = ({
   className,
-  label,
   onPick,
   wordClassName,
 }: ComparisonBarProps) => (
-  <div
-    aria-label={label}
-    className={cn("grid grid-cols-[auto_1fr_auto] items-center", className)}
-    role={label ? "group" : undefined}
-  >
+  <div className={cn("grid grid-cols-[auto_1fr_auto] items-center", className)}>
     <button
       className={cn(
         "text-faint group-data-[state=before]/wipe:text-ink font-serif leading-none font-light tracking-[-0.02em] italic transition-colors duration-350 motion-reduce:transition-none",

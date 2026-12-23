@@ -12,7 +12,6 @@ import { prefersReducedMotion } from "@/lib/motion";
 interface LeadComparisonProps {
   className: string;
   comparisons: Comparison[];
-  isFirstScreen?: boolean;
   // Given, it plays once to after and calls this to move on to the next one.
   onPlayed?: () => void;
   photoClassName?: string;
@@ -35,7 +34,6 @@ const KEY_STEPS: Record<string, (p: number) => number> = {
 export const LeadComparison = ({
   className,
   comparisons,
-  isFirstScreen = false,
   onPlayed,
   photoClassName,
   shown,
@@ -202,7 +200,6 @@ export const LeadComparison = ({
               index === shown ? "visible opacity-100" : "invisible opacity-0"
             )}
             comparison={comparison}
-            isFirstScreen={isFirstScreen && index === shown}
             key={comparison.id}
             photoClassName={photoClassName}
             sizes={sizes}

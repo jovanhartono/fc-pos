@@ -15,12 +15,10 @@ import { Route as SitemapDotxmlRouteImport } from './app/sitemap[.]xml'
 import { Route as FrontendSiteRouteImport } from './app/_frontend/_site'
 import { Route as FrontendLinksRouteImport } from './app/_frontend/links'
 import { Route as FrontendSiteIndexRouteImport } from './app/_frontend/_site/index'
-import { Route as FrontendSiteBeforeAndAfterRouteImport } from './app/_frontend/_site/before-and-after'
 import { Route as FrontendSiteStoresRouteImport } from './app/_frontend/_site/stores'
 import { Route as PayloadAdminIndexRouteImport } from './app/_payload/admin.index'
 import { Route as PayloadAdminSplatRouteImport } from './app/_payload/admin.$'
 import { Route as PayloadCmsApiSplatRouteImport } from './app/_payload/cms-api.$'
-import { Route as FrontendSiteServicesSlugRouteImport } from './app/_frontend/_site/services.$slug'
 
 const FrontendRoute = FrontendRouteImport.update({
   id: '/_frontend',
@@ -49,12 +47,6 @@ const FrontendSiteIndexRoute = FrontendSiteIndexRouteImport.update({
   path: '/',
   getParentRoute: () => FrontendSiteRoute,
 } as any)
-const FrontendSiteBeforeAndAfterRoute =
-  FrontendSiteBeforeAndAfterRouteImport.update({
-    id: '/before-and-after',
-    path: '/before-and-after',
-    getParentRoute: () => FrontendSiteRoute,
-  } as any)
 const FrontendSiteStoresRoute = FrontendSiteStoresRouteImport.update({
   id: '/stores',
   path: '/stores',
@@ -75,34 +67,24 @@ const PayloadCmsApiSplatRoute = PayloadCmsApiSplatRouteImport.update({
   path: '/cms-api/$',
   getParentRoute: () => PayloadRoute,
 } as any)
-const FrontendSiteServicesSlugRoute =
-  FrontendSiteServicesSlugRouteImport.update({
-    id: '/services/$slug',
-    path: '/services/$slug',
-    getParentRoute: () => FrontendSiteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof FrontendSiteIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
-  '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
   '/cms-api/$': typeof PayloadCmsApiSplatRoute
   '/admin/': typeof PayloadAdminIndexRoute
-  '/services/$slug': typeof FrontendSiteServicesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof FrontendSiteIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/links': typeof FrontendLinksRoute
-  '/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/stores': typeof FrontendSiteStoresRoute
   '/admin/$': typeof PayloadAdminSplatRoute
   '/cms-api/$': typeof PayloadCmsApiSplatRoute
   '/admin': typeof PayloadAdminIndexRoute
-  '/services/$slug': typeof FrontendSiteServicesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,13 +93,11 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_frontend/_site': typeof FrontendSiteRouteWithChildren
   '/_frontend/links': typeof FrontendLinksRoute
-  '/_frontend/_site/before-and-after': typeof FrontendSiteBeforeAndAfterRoute
   '/_frontend/_site/stores': typeof FrontendSiteStoresRoute
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
   '/_payload/cms-api/$': typeof PayloadCmsApiSplatRoute
   '/_frontend/_site/': typeof FrontendSiteIndexRoute
   '/_payload/admin/': typeof PayloadAdminIndexRoute
-  '/_frontend/_site/services/$slug': typeof FrontendSiteServicesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,23 +105,19 @@ export interface FileRouteTypes {
     | '/'
     | '/sitemap.xml'
     | '/links'
-    | '/before-and-after'
     | '/stores'
     | '/admin/$'
     | '/cms-api/$'
     | '/admin/'
-    | '/services/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/sitemap.xml'
     | '/links'
-    | '/before-and-after'
     | '/stores'
     | '/admin/$'
     | '/cms-api/$'
     | '/admin'
-    | '/services/$slug'
   id:
     | '__root__'
     | '/_frontend'
@@ -149,13 +125,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_frontend/_site'
     | '/_frontend/links'
-    | '/_frontend/_site/before-and-after'
     | '/_frontend/_site/stores'
     | '/_payload/admin/$'
     | '/_payload/cms-api/$'
     | '/_frontend/_site/'
     | '/_payload/admin/'
-    | '/_frontend/_site/services/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -208,13 +182,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrontendSiteIndexRouteImport
       parentRoute: typeof FrontendSiteRoute
     }
-    '/_frontend/_site/before-and-after': {
-      id: '/_frontend/_site/before-and-after'
-      path: '/before-and-after'
-      fullPath: '/before-and-after'
-      preLoaderRoute: typeof FrontendSiteBeforeAndAfterRouteImport
-      parentRoute: typeof FrontendSiteRoute
-    }
     '/_frontend/_site/stores': {
       id: '/_frontend/_site/stores'
       path: '/stores'
@@ -243,28 +210,17 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayloadCmsApiSplatRouteImport
       parentRoute: typeof PayloadRoute
     }
-    '/_frontend/_site/services/$slug': {
-      id: '/_frontend/_site/services/$slug'
-      path: '/services/$slug'
-      fullPath: '/services/$slug'
-      preLoaderRoute: typeof FrontendSiteServicesSlugRouteImport
-      parentRoute: typeof FrontendSiteRoute
-    }
   }
 }
 
 interface FrontendSiteRouteChildren {
-  FrontendSiteBeforeAndAfterRoute: typeof FrontendSiteBeforeAndAfterRoute
   FrontendSiteStoresRoute: typeof FrontendSiteStoresRoute
   FrontendSiteIndexRoute: typeof FrontendSiteIndexRoute
-  FrontendSiteServicesSlugRoute: typeof FrontendSiteServicesSlugRoute
 }
 
 const FrontendSiteRouteChildren: FrontendSiteRouteChildren = {
-  FrontendSiteBeforeAndAfterRoute: FrontendSiteBeforeAndAfterRoute,
   FrontendSiteStoresRoute: FrontendSiteStoresRoute,
   FrontendSiteIndexRoute: FrontendSiteIndexRoute,
-  FrontendSiteServicesSlugRoute: FrontendSiteServicesSlugRoute,
 }
 
 const FrontendSiteRouteWithChildren = FrontendSiteRoute._addFileChildren(

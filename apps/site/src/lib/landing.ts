@@ -17,7 +17,6 @@ export const getLanding = createServerFn({ method: "GET" }).handler(
     const comparisons = (beforeAndAfter.comparisons ?? []).flatMap(
       (comparison, index) =>
         toComparison(comparison, {
-          brand: null,
           id: comparison.id ?? String(index),
           serviceName: comparison.service,
         })

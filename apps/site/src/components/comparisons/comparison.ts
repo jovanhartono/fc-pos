@@ -1,4 +1,4 @@
-import type { Media, Service } from "@/payload-types";
+import type { Media } from "@/payload-types";
 
 export interface Photo {
   alt: string;
@@ -11,16 +11,9 @@ export interface Photo {
 export interface Comparison {
   after: Photo;
   before: Photo;
-  brand: string | null;
   id: string;
   sentence: string | null;
   serviceName: string;
-}
-
-export interface ServicePick {
-  count: number;
-  name: string;
-  slug: string;
 }
 
 export const toPhoto = (
@@ -56,7 +49,7 @@ interface ComparisonEntry {
 // A pair missing either photo is left out.
 export const toComparison = (
   { after, before, sentence }: ComparisonEntry,
-  details: Pick<Comparison, "brand" | "id" | "serviceName">
+  details: Pick<Comparison, "id" | "serviceName">
 ): Comparison[] => {
   const beforePhoto = toPhoto(before);
   const afterPhoto = toPhoto(after);
@@ -72,18 +65,3 @@ export const toComparison = (
     },
   ];
 };
-
-export const toComparisons = (
-  service: Pick<Service, "comparisons" | "name" | "slug">
-): Comparison[] =>
-  (service.comparisons ?? []).flatMap((comparison, index) => {
-    // The old site filled most brands with the Service's own name; saying it twice tells nobody anything.
-    const brand = comparison.brand?.trim();
-    const isRealBrand =
-      brand && brand.toLowerCase() !== service.name.toLowerCase();
-    return toComparison(comparison, {
-      brand: isRealBrand ? brand : null,
-      id: comparison.id ?? `${service.slug}-${index}`,
-      serviceName: service.name,
-    });
-  });
