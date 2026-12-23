@@ -11,6 +11,12 @@ import type { DayButton, Locale } from "react-day-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+// Out here because the React Compiler skips a component that uses String.raw.
+const RTL_ARROWS = [
+  String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
+  String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+];
+
 const CalendarDayButton = ({
   className,
   day,
@@ -71,8 +77,7 @@ const Calendar = ({
       showOutsideDays={showOutsideDays}
       className={cn(
         "group/calendar rounded-md bg-popover p-2 [--cell-radius:var(--radius-sm)] [--cell-size:--spacing(9)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent pointer-coarse:[--cell-size:--spacing(10)]",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+        RTL_ARROWS,
         className
       )}
       captionLayout={captionLayout}

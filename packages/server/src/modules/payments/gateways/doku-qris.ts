@@ -66,14 +66,12 @@ export const dokuQrisConfig = (api: DokuApi): QrisConfig | null => {
     DOKU_QRIS_TERMINAL_ID,
     DOKU_QRIS_POSTAL_CODE,
   } = process.env;
-  if (
-    !(
-      DOKU_PRIVATE_KEY &&
-      DOKU_QRIS_MERCHANT_ID &&
-      DOKU_QRIS_TERMINAL_ID &&
-      DOKU_QRIS_POSTAL_CODE
-    )
-  ) {
+  if (!(
+    DOKU_PRIVATE_KEY &&
+    DOKU_QRIS_MERCHANT_ID &&
+    DOKU_QRIS_TERMINAL_ID &&
+    DOKU_QRIS_POSTAL_CODE
+  )) {
     return null;
   }
   return {

@@ -54,8 +54,8 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@hono/zod-validator": "^0.9.1",
-    "@neondatabase/serverless": "^1.2.0",
+    "@hono/zod-validator": "^0.9.2",
+    "@neondatabase/serverless": "^1.2.2",
     "dayjs": "catalog:",
     "drizzle-orm": "1.0.0-rc.5",
     "hono": "catalog:",
@@ -65,10 +65,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.11",
+    "@electric-sql/pglite": "^0.6.4",
     "@types/bun": "catalog:",
     "drizzle-kit": "1.0.0-rc.5",
-    "tsdown": "^0.23.1",
+    "tsdown": "^0.23.11",
     "typescript": "catalog:",
     "ultracite": "catalog:"
   }
