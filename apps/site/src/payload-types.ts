@@ -788,6 +788,9 @@ export interface BeforeAndAfterPage {
 export interface StoresPage {
   id: number;
   title: string;
+  /**
+   * Not on the page. Google and shared links show it under the title.
+   */
   intro: string;
   closing: string;
   createdBy?: {

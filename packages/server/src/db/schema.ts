@@ -68,6 +68,7 @@ export const storesTable = pgTable(
     is_pop_up_booth: boolean("is_pop_up_booth").default(false).notNull(),
     latitude: decimal("latitude", { precision: 11, scale: 8 }).notNull(),
     longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
+    maps_embed_url: varchar("maps_embed_url", { length: 2048 }),
     maps_url: varchar("maps_url", { length: 1024 }),
     name: varchar("name", { length: 255 }).notNull(),
     opens_at: time("opens_at"),

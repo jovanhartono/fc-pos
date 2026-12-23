@@ -9,6 +9,7 @@ export interface PublicStore {
   is_pop_up_booth: boolean;
   latitude: string;
   longitude: string;
+  maps_embed_url: string | null;
   maps_url: string | null;
   name: string;
   opens_at: string | null;
@@ -24,7 +25,7 @@ export interface StorePlace {
   label: string;
   latitude: number;
   longitude: number;
-  mapEmbedUrl: string;
+  mapEmbedUrl: string | null;
   name: string;
   number: string;
   whatsappUrl: string;
@@ -42,7 +43,6 @@ const toRowNumber = (index: number) => `${String(index + 1).padStart(2, "0")}.`;
 
 export const toStorePlace = (store: PublicStore, index: number): StorePlace => {
   const kind = store.is_pop_up_booth ? "Drop-off booth" : "Store";
-  const name = toShortName(store.name);
   return {
     address: store.address,
     code: store.code,
@@ -61,8 +61,8 @@ export const toStorePlace = (store: PublicStore, index: number): StorePlace => {
     label: store.area ? `${kind} · ${store.area}` : kind,
     latitude: Number(store.latitude),
     longitude: Number(store.longitude),
-    mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(`Fresclean ${name}, ${store.address}`)}&output=embed`,
-    name,
+    mapEmbedUrl: store.maps_embed_url,
+    name: toShortName(store.name),
     number: toRowNumber(index),
     whatsappUrl: `https://wa.me/${store.phone_number.replaceAll(/\D/gu, "")}`,
   };

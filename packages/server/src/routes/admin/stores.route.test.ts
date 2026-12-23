@@ -154,6 +154,7 @@ const storeBody = {
   is_active: true,
   area: "Jakarta Selatan",
   maps_url: "",
+  maps_embed_url: "",
   is_pop_up_booth: false,
   opens_at: "09:00",
   closes_at: "21:00",

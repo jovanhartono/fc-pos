@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e5201b44-2268-4d1e-b6a2-71e70ee53514",
+  "prevIds": [
+    "e9d588ae-988d-47ba-91c9-117ca9d47cb2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stores",
+        "maps_embed_url"
+      ],
+      "writes": [
+        "s|col|public.stores.maps_embed_url",
+        "n|col|public.stores.maps_embed_url",
+        "e|col|public.stores.maps_embed_url"
+      ],
+      "reads": [
+        "n|tbl|public.stores",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stores",
+        "name": "maps_embed_url",
+        "type": "varchar(2048)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
