@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   exists,
+  gt,
   inArray,
   isNull,
   lte,
@@ -29,10 +30,12 @@ import type { RangeArgs } from "@/modules/reports/money-basis";
 import { jakartaBucketExpr } from "@/modules/reports/report-range.util";
 import { listServicesProcessed } from "@/modules/reports/services-processed";
 import { WORKSHOP_SERVICE_STATUSES } from "@/schema/order-status";
+import { ORIGINAL_REFUNDED_NOTE } from "@/schema/status-note";
 
 const qcLog = alias(orderServiceStatusLogsTable, "qc_log");
 const cleanLog = alias(orderServiceStatusLogsTable, "clean_log");
 const sentBackLog = alias(orderServiceStatusLogsTable, "sent_back_log");
+const nextLog = alias(orderServiceStatusLogsTable, "next_log");
 const cleaner = alias(usersTable, "cleaner");
 const checker = alias(usersTable, "checker");
 
@@ -102,7 +105,8 @@ export const listQualityCohort = async ({ range, storeId }: RangeArgs) => {
 };
 
 // One check is an inspector passing or sending back an Item. The caller joins
-// the log through to the Order, which carries the Store.
+// the log through to the Order, which carries the Store. An admin's refund that
+// stops a Rework on the QC shelf makes it ready too, but nobody checked it.
 export const qualityCheckInRange = (
   log: StatusLog,
   { range, storeId }: RangeArgs
@@ -110,6 +114,7 @@ export const qualityCheckInRange = (
   and(
     eq(log.from_status, "waiting_qc"),
     inArray(log.to_status, ["ready_for_pickup", "qc_reject"]),
+    sql`${log.note} IS DISTINCT FROM ${ORIGINAL_REFUNDED_NOTE}`,
     ...timeWindow(log.created_at, range),
     storeScope(ordersTable.store_id, storeId)
   );
@@ -158,9 +163,21 @@ export const listQualityChecksByChecker = async (args: RangeArgs) => {
 };
 
 // Every landing on the QC shelf, a redo after a QC reject included: each one
-// needs a check.
+// needs a check. A Rework a refund took off the shelf unchecked is left out, or
+// the pile would show it waiting forever.
 export const listQcArrivalsByDay = ({ range, storeId }: RangeArgs) => {
   const day = jakartaBucketExpr(qcLog.created_at, "day");
+  const nextNote = db
+    .select({ note: nextLog.note })
+    .from(nextLog)
+    .where(
+      and(
+        eq(nextLog.order_service_id, qcLog.order_service_id),
+        gt(nextLog.id, qcLog.id)
+      )
+    )
+    .orderBy(asc(nextLog.id))
+    .limit(1);
   return db
     .select({ day, arrived: sql<number>`COUNT(*)::int` })
     .from(qcLog)
@@ -172,6 +189,7 @@ export const listQcArrivalsByDay = ({ range, storeId }: RangeArgs) => {
     .where(
       and(
         eq(qcLog.to_status, "waiting_qc"),
+        sql`(${nextNote}) IS DISTINCT FROM ${ORIGINAL_REFUNDED_NOTE}`,
         ...timeWindow(qcLog.created_at, range),
         storeScope(ordersTable.store_id, storeId)
       )

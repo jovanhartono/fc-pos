@@ -310,11 +310,12 @@ exports[`what each money report asks Postgres for one store asks the same questi
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
       3,
     ],
-    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."created_at" >= $7) and ("qc_check_log"."created_at" < $8) and ("orders"."store_id" = $9))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
+    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."note" IS DISTINCT FROM $7) and ("qc_check_log"."created_at" >= $8) and ("qc_check_log"."created_at" < $9) and ("orders"."store_id" = $10))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;
@@ -363,11 +364,12 @@ exports[`what each money report asks Postgres for one store asks the same questi
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
       3,
     ],
-    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."created_at" >= $7) and ("qc_check_log"."created_at" < $8) and ("orders"."store_id" = $9))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
+    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."note" IS DISTINCT FROM $7) and ("qc_check_log"."created_at" >= $8) and ("qc_check_log"."created_at" < $9) and ("orders"."store_id" = $10))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;
@@ -380,6 +382,7 @@ exports[`what each money report asks Postgres for one store asks the same questi
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
       3,
@@ -387,7 +390,7 @@ exports[`what each money report asks Postgres for one store asks the same questi
       1,
       7,
     ],
-    "sql": "select "qc_check_log"."created_at", "qc_check_log"."to_status" = $1, "qc_check_log"."note", "orders"."id", "orders_services"."id", "items"."item_code", "items"."brand", "items"."model", "items"."color", "items"."size", "orders_services"."service_id", "services"."name", "qc_check_log"."changed_by" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" inner join "items" on "orders_services"."item_id" = "items"."id" left join "services" on "orders_services"."service_id" = "services"."id" where (((("qc_check_log"."from_status" = $2) and ("qc_check_log"."to_status" in ($3, $4)) and ("qc_check_log"."created_at" >= $5) and ("qc_check_log"."created_at" < $6) and ("orders"."store_id" = $7))) and (((select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $8) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $9)) = $10)) order by "qc_check_log"."created_at" desc, "qc_check_log"."id" desc",
+    "sql": "select "qc_check_log"."created_at", "qc_check_log"."to_status" = $1, "qc_check_log"."note", "orders"."id", "orders_services"."id", "items"."item_code", "items"."brand", "items"."model", "items"."color", "items"."size", "orders_services"."service_id", "services"."name", "qc_check_log"."changed_by" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" inner join "items" on "orders_services"."item_id" = "items"."id" left join "services" on "orders_services"."service_id" = "services"."id" where (((("qc_check_log"."from_status" = $2) and ("qc_check_log"."to_status" in ($3, $4)) and ("qc_check_log"."note" IS DISTINCT FROM $5) and ("qc_check_log"."created_at" >= $6) and ("qc_check_log"."created_at" < $7) and ("orders"."store_id" = $8))) and (((select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $9) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $10)) = $11)) order by "qc_check_log"."created_at" desc, "qc_check_log"."id" desc",
   },
 ]
 `;
@@ -460,6 +463,66 @@ exports[`what each money report asks Postgres for one store asks the same questi
       3,
     ],
     "sql": "select distinct "order_campaigns"."campaign_id", "orders"."id", "orders"."paid_amount", "orders"."total" from "order_campaigns" inner join "orders" on "order_campaigns"."order_id" = "orders"."id" where (("orders"."paid_at" >= $1) and ("orders"."paid_at" < $2) and (("orders"."paid_at" is not null)) and ("orders"."store_id" = $3))",
+  },
+]
+`;
+
+exports[`what a worker's own figures ask Postgres for asks for one person's lines, shifts, moves and QC checks 1`] = `
+[
+  {
+    "params": [
+      "processing",
+      1,
+      "waiting_qc",
+      "ready_for_pickup",
+      1,
+      "waiting_qc",
+      "ready_for_pickup",
+      "waiting_qc",
+      "2026-08-31T17:00:00.000Z",
+      "2026-07-31T17:00:00.000Z",
+      "2026-08-31T17:00:00.000Z",
+      "queued",
+      "processing",
+      "processing",
+      7,
+    ],
+    "sql": "select distinct on ("processed"."order_service_id") "processed"."order_service_id", "processed"."processed_at", "start_log"."changed_by", "orders"."store_id", "orders_services"."service_id", "services"."name", "services"."code", (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "pass_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "pass_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) from "order_service_status_logs" "pass_log" where (("pass_log"."order_service_id" = "orders_services"."id") and ("pass_log"."from_status" = $3) and ("pass_log"."to_status" = $4)) order by "pass_log"."created_at" asc, "pass_log"."id" asc limit $5), ("orders_services"."complaint_id" is not null), exists (select "id" from "order_service_status_logs" "pass_log" where (("pass_log"."order_service_id" = "orders_services"."id") and ("pass_log"."from_status" = $6) and ("pass_log"."to_status" = $7))), exists (select "id" from "complaints" where "complaints"."order_service_id" = "orders_services"."id") from (select "order_service_status_logs"."order_service_id", MIN("order_service_status_logs"."created_at") as "processed_at" from "order_service_status_logs" inner join "orders_services" on "order_service_status_logs"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("order_service_status_logs"."to_status" = $8) and ("order_service_status_logs"."created_at" < $9)) group by "order_service_status_logs"."order_service_id" having ((MIN("order_service_status_logs"."created_at") >= $10) and (MIN("order_service_status_logs"."created_at") < $11))) "processed" inner join "orders_services" on "processed"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" left join "services" on "orders_services"."service_id" = "services"."id" left join "order_service_status_logs" "start_log" on (("start_log"."order_service_id" = "orders_services"."id") and ("start_log"."from_status" = $12) and ("start_log"."to_status" = $13)) where exists (select "id" from "order_service_status_logs" "work_log" where (("work_log"."order_service_id" = "orders_services"."id") and ("work_log"."to_status" = $14) and ("work_log"."changed_by" = $15))) order by "processed"."order_service_id", "start_log"."created_at" desc",
+  },
+  {
+    "params": [
+      "2026-07-31T17:00:00.000Z",
+      "2026-08-31T17:00:00.000Z",
+      7,
+    ],
+    "sql": "select "user_id", "store_id", "clock_in_at", "clock_out_at" from "shifts" where (("shifts"."clock_in_at" >= $1) and ("shifts"."clock_in_at" < $2) and ("shifts"."user_id" = $3))",
+  },
+  {
+    "params": [
+      "2026-07-31T17:00:00.000Z",
+      "2026-08-31T17:00:00.000Z",
+      "processing",
+      "waiting_qc",
+      "qc_reject",
+      "ready_for_pickup",
+      7,
+    ],
+    "sql": "select "order_service_status_logs"."changed_by", "orders"."store_id", to_char(("order_service_status_logs"."created_at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') from "order_service_status_logs" inner join "orders_services" on "order_service_status_logs"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("order_service_status_logs"."created_at" >= $1) and ("order_service_status_logs"."created_at" < $2) and ("order_service_status_logs"."to_status" in ($3, $4, $5, $6)) and ("order_service_status_logs"."changed_by" = $7)) group by "order_service_status_logs"."changed_by", "orders"."store_id", to_char(("order_service_status_logs"."created_at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD')",
+  },
+  {
+    "params": [
+      "processing",
+      1,
+      "qc_reject",
+      "waiting_qc",
+      "ready_for_pickup",
+      "qc_reject",
+      "Original line refunded",
+      "2026-07-31T17:00:00.000Z",
+      "2026-08-31T17:00:00.000Z",
+      7,
+    ],
+    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."note" IS DISTINCT FROM $7) and ("qc_check_log"."created_at" >= $8) and ("qc_check_log"."created_at" < $9))) "checks" where "checks"."cleaner_id" = $10 group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;
@@ -751,10 +814,11 @@ exports[`what each money report asks Postgres for the whole company asks the sam
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
     ],
-    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."created_at" >= $7) and ("qc_check_log"."created_at" < $8))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
+    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."note" IS DISTINCT FROM $7) and ("qc_check_log"."created_at" >= $8) and ("qc_check_log"."created_at" < $9))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;
@@ -800,10 +864,11 @@ exports[`what each money report asks Postgres for the whole company asks the sam
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
     ],
-    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."created_at" >= $7) and ("qc_check_log"."created_at" < $8))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
+    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."note" IS DISTINCT FROM $7) and ("qc_check_log"."created_at" >= $8) and ("qc_check_log"."created_at" < $9))) "checks" group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;
@@ -816,13 +881,14 @@ exports[`what each money report asks Postgres for the whole company asks the sam
       "waiting_qc",
       "ready_for_pickup",
       "qc_reject",
+      "Original line refunded",
       "2026-07-31T17:00:00.000Z",
       "2026-08-31T17:00:00.000Z",
       "processing",
       1,
       7,
     ],
-    "sql": "select "qc_check_log"."created_at", "qc_check_log"."to_status" = $1, "qc_check_log"."note", "orders"."id", "orders_services"."id", "items"."item_code", "items"."brand", "items"."model", "items"."color", "items"."size", "orders_services"."service_id", "services"."name", "qc_check_log"."changed_by" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" inner join "items" on "orders_services"."item_id" = "items"."id" left join "services" on "orders_services"."service_id" = "services"."id" where (((("qc_check_log"."from_status" = $2) and ("qc_check_log"."to_status" in ($3, $4)) and ("qc_check_log"."created_at" >= $5) and ("qc_check_log"."created_at" < $6))) and (((select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $7) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $8)) = $9)) order by "qc_check_log"."created_at" desc, "qc_check_log"."id" desc",
+    "sql": "select "qc_check_log"."created_at", "qc_check_log"."to_status" = $1, "qc_check_log"."note", "orders"."id", "orders_services"."id", "items"."item_code", "items"."brand", "items"."model", "items"."color", "items"."size", "orders_services"."service_id", "services"."name", "qc_check_log"."changed_by" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" inner join "items" on "orders_services"."item_id" = "items"."id" left join "services" on "orders_services"."service_id" = "services"."id" where (((("qc_check_log"."from_status" = $2) and ("qc_check_log"."to_status" in ($3, $4)) and ("qc_check_log"."note" IS DISTINCT FROM $5) and ("qc_check_log"."created_at" >= $6) and ("qc_check_log"."created_at" < $7))) and (((select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $8) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $9)) = $10)) order by "qc_check_log"."created_at" desc, "qc_check_log"."id" desc",
   },
 ]
 `;
@@ -890,65 +956,6 @@ exports[`what each money report asks Postgres for the whole company asks the sam
       "2026-08-31T17:00:00.000Z",
     ],
     "sql": "select distinct "order_campaigns"."campaign_id", "orders"."id", "orders"."paid_amount", "orders"."total" from "order_campaigns" inner join "orders" on "order_campaigns"."order_id" = "orders"."id" where (("orders"."paid_at" >= $1) and ("orders"."paid_at" < $2) and (("orders"."paid_at" is not null)))",
-  },
-]
-`;
-
-exports[`what a worker's own figures ask Postgres for asks for one person's lines, shifts, moves and QC checks 1`] = `
-[
-  {
-    "params": [
-      "processing",
-      1,
-      "waiting_qc",
-      "ready_for_pickup",
-      1,
-      "waiting_qc",
-      "ready_for_pickup",
-      "waiting_qc",
-      "2026-08-31T17:00:00.000Z",
-      "2026-07-31T17:00:00.000Z",
-      "2026-08-31T17:00:00.000Z",
-      "queued",
-      "processing",
-      "processing",
-      7,
-    ],
-    "sql": "select distinct on ("processed"."order_service_id") "processed"."order_service_id", "processed"."processed_at", "start_log"."changed_by", "orders"."store_id", "orders_services"."service_id", "services"."name", "services"."code", (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "pass_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "pass_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) from "order_service_status_logs" "pass_log" where (("pass_log"."order_service_id" = "orders_services"."id") and ("pass_log"."from_status" = $3) and ("pass_log"."to_status" = $4)) order by "pass_log"."created_at" asc, "pass_log"."id" asc limit $5), ("orders_services"."complaint_id" is not null), exists (select "id" from "order_service_status_logs" "pass_log" where (("pass_log"."order_service_id" = "orders_services"."id") and ("pass_log"."from_status" = $6) and ("pass_log"."to_status" = $7))), exists (select "id" from "complaints" where "complaints"."order_service_id" = "orders_services"."id") from (select "order_service_status_logs"."order_service_id", MIN("order_service_status_logs"."created_at") as "processed_at" from "order_service_status_logs" inner join "orders_services" on "order_service_status_logs"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("order_service_status_logs"."to_status" = $8) and ("order_service_status_logs"."created_at" < $9)) group by "order_service_status_logs"."order_service_id" having ((MIN("order_service_status_logs"."created_at") >= $10) and (MIN("order_service_status_logs"."created_at") < $11))) "processed" inner join "orders_services" on "processed"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" left join "services" on "orders_services"."service_id" = "services"."id" left join "order_service_status_logs" "start_log" on (("start_log"."order_service_id" = "orders_services"."id") and ("start_log"."from_status" = $12) and ("start_log"."to_status" = $13)) where exists (select "id" from "order_service_status_logs" "work_log" where (("work_log"."order_service_id" = "orders_services"."id") and ("work_log"."to_status" = $14) and ("work_log"."changed_by" = $15))) order by "processed"."order_service_id", "start_log"."created_at" desc",
-  },
-  {
-    "params": [
-      "2026-07-31T17:00:00.000Z",
-      "2026-08-31T17:00:00.000Z",
-      7,
-    ],
-    "sql": "select "user_id", "store_id", "clock_in_at", "clock_out_at" from "shifts" where (("shifts"."clock_in_at" >= $1) and ("shifts"."clock_in_at" < $2) and ("shifts"."user_id" = $3))",
-  },
-  {
-    "params": [
-      "2026-07-31T17:00:00.000Z",
-      "2026-08-31T17:00:00.000Z",
-      "processing",
-      "waiting_qc",
-      "qc_reject",
-      "ready_for_pickup",
-      7,
-    ],
-    "sql": "select "order_service_status_logs"."changed_by", "orders"."store_id", to_char(("order_service_status_logs"."created_at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') from "order_service_status_logs" inner join "orders_services" on "order_service_status_logs"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("order_service_status_logs"."created_at" >= $1) and ("order_service_status_logs"."created_at" < $2) and ("order_service_status_logs"."to_status" in ($3, $4, $5, $6)) and ("order_service_status_logs"."changed_by" = $7)) group by "order_service_status_logs"."changed_by", "orders"."store_id", to_char(("order_service_status_logs"."created_at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD')",
-  },
-  {
-    "params": [
-      "processing",
-      1,
-      "qc_reject",
-      "waiting_qc",
-      "ready_for_pickup",
-      "qc_reject",
-      "2026-07-31T17:00:00.000Z",
-      "2026-08-31T17:00:00.000Z",
-      7,
-    ],
-    "sql": "select "cleaner_id", "store_id", COUNT(*)::int, (COUNT(*) FILTER (WHERE "checks"."is_reject"))::int from (select (select "changed_by" from "order_service_status_logs" "clean_log" where (("clean_log"."order_service_id" = "qc_check_log"."order_service_id") and ("clean_log"."to_status" = $1) and ("clean_log"."created_at" <= "qc_check_log"."created_at")) order by "clean_log"."created_at" desc, "clean_log"."id" desc limit $2) as "cleaner_id", "orders"."store_id", "qc_check_log"."to_status" = $3 as "is_reject" from "order_service_status_logs" "qc_check_log" inner join "orders_services" on "qc_check_log"."order_service_id" = "orders_services"."id" inner join "orders" on "orders_services"."order_id" = "orders"."id" where (("qc_check_log"."from_status" = $4) and ("qc_check_log"."to_status" in ($5, $6)) and ("qc_check_log"."created_at" >= $7) and ("qc_check_log"."created_at" < $8))) "checks" where "checks"."cleaner_id" = $9 group by "checks"."cleaner_id", "checks"."store_id"",
   },
 ]
 `;

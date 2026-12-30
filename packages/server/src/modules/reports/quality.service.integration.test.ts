@@ -11,6 +11,7 @@ import {
   storesTable,
   usersTable,
 } from "@/db/schema";
+import { ORIGINAL_REFUNDED_NOTE } from "@/schema/status-note";
 import { seedShop } from "@/test-support/fixtures";
 import type { Shop } from "@/test-support/fixtures";
 import { resetDb, testDb } from "@/test-support/pglite";
@@ -440,6 +441,44 @@ describe("the Quality report", () => {
         complaints_after: 2,
         days: expect.any(Array),
       },
+    ]);
+  });
+
+  it("leaves out a Rework a refund stopped on the QC shelf", async () => {
+    const before = await kemangAugust();
+    const stopped = await addLine(
+      lines.pending,
+      shop.serviceId,
+      "ready_for_pickup",
+      await complain(lines["first-pass"])
+    );
+    // Sent back once, then refunded while its redo waited for a check.
+    await log(stopped, [
+      ["processing", "waiting_qc", adi, "2026-08-18T10:00"],
+      ["waiting_qc", "qc_reject", citra, "2026-08-18T11:00", "still dirty"],
+      ["qc_reject", "processing", adi, "2026-08-19T09:00"],
+      ["processing", "waiting_qc", adi, "2026-08-19T10:00"],
+      [
+        "waiting_qc",
+        "ready_for_pickup",
+        shop.admin.id,
+        "2026-08-20T10:00",
+        ORIGINAL_REFUNDED_NOTE,
+      ],
+    ]);
+
+    const report = await kemangAugust();
+
+    expect(report.summary.current.passes).toBe(before.summary.current.passes);
+    expect(report.by_checker.map((row) => row.user_id)).not.toContain(
+      shop.admin.id
+    );
+    // The arrival nobody checked is gone too, or the pile would never shrink back.
+    const days = new Set(["2026-08-18", "2026-08-19", "2026-08-20"]);
+    expect(report.daily.rows.filter((row) => days.has(row.label))).toEqual([
+      { label: "2026-08-18", arrived: 1, passes: 0, qc_rejects: 1 },
+      { label: "2026-08-19", arrived: 0, passes: 0, qc_rejects: 0 },
+      { label: "2026-08-20", arrived: 0, passes: 0, qc_rejects: 0 },
     ]);
   });
 
