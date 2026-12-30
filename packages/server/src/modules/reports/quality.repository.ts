@@ -29,6 +29,7 @@ import type { RangeArgs } from "@/modules/reports/money-basis";
 import { jakartaBucketExpr } from "@/modules/reports/report-range.util";
 import { listServicesProcessed } from "@/modules/reports/services-processed";
 import { WORKSHOP_SERVICE_STATUSES } from "@/schema/order-status";
+import { ORIGINAL_REFUNDED_NOTE } from "@/schema/status-note";
 
 const qcLog = alias(orderServiceStatusLogsTable, "qc_log");
 const cleanLog = alias(orderServiceStatusLogsTable, "clean_log");
@@ -102,7 +103,8 @@ export const listQualityCohort = async ({ range, storeId }: RangeArgs) => {
 };
 
 // One check is an inspector passing or sending back an Item. The caller joins
-// the log through to the Order, which carries the Store.
+// the log through to the Order, which carries the Store. An admin's refund that
+// stops a Rework on the QC shelf makes it ready too, but nobody checked it.
 export const qualityCheckInRange = (
   log: StatusLog,
   { range, storeId }: RangeArgs
@@ -110,6 +112,7 @@ export const qualityCheckInRange = (
   and(
     eq(log.from_status, "waiting_qc"),
     inArray(log.to_status, ["ready_for_pickup", "qc_reject"]),
+    sql`${log.note} IS DISTINCT FROM ${ORIGINAL_REFUNDED_NOTE}`,
     ...timeWindow(log.created_at, range),
     storeScope(ordersTable.store_id, storeId)
   );

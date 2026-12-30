@@ -11,6 +11,7 @@ import {
   storesTable,
   usersTable,
 } from "@/db/schema";
+import { ORIGINAL_REFUNDED_NOTE } from "@/schema/status-note";
 import { seedShop } from "@/test-support/fixtures";
 import type { Shop } from "@/test-support/fixtures";
 import { resetDb, testDb } from "@/test-support/pglite";
@@ -441,6 +442,35 @@ describe("the Quality report", () => {
         days: expect.any(Array),
       },
     ]);
+  });
+
+  it("leaves out a Rework a refund stopped on the QC shelf", async () => {
+    const before = await kemangAugust();
+    const stopped = await addLine(
+      lines.pending,
+      shop.serviceId,
+      "ready_for_pickup",
+      await complain(lines["first-pass"])
+    );
+    await log(stopped, [
+      [
+        "waiting_qc",
+        "ready_for_pickup",
+        shop.admin.id,
+        "2026-08-20T10:00",
+        ORIGINAL_REFUNDED_NOTE,
+      ],
+    ]);
+
+    const report = await kemangAugust();
+
+    expect(report.summary.current.passes).toBe(before.summary.current.passes);
+    expect(report.by_checker.map((row) => row.user_id)).not.toContain(
+      shop.admin.id
+    );
+    expect(
+      report.daily.rows.find((row) => row.label === "2026-08-20")?.passes
+    ).toBe(0);
   });
 
   it("averages checks over the Jakarta days the checker worked", async () => {
