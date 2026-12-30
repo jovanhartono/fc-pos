@@ -452,7 +452,12 @@ describe("the Quality report", () => {
       "ready_for_pickup",
       await complain(lines["first-pass"])
     );
+    // Sent back once, then refunded while its redo waited for a check.
     await log(stopped, [
+      ["processing", "waiting_qc", adi, "2026-08-18T10:00"],
+      ["waiting_qc", "qc_reject", citra, "2026-08-18T11:00", "still dirty"],
+      ["qc_reject", "processing", adi, "2026-08-19T09:00"],
+      ["processing", "waiting_qc", adi, "2026-08-19T10:00"],
       [
         "waiting_qc",
         "ready_for_pickup",
@@ -468,9 +473,13 @@ describe("the Quality report", () => {
     expect(report.by_checker.map((row) => row.user_id)).not.toContain(
       shop.admin.id
     );
-    expect(
-      report.daily.rows.find((row) => row.label === "2026-08-20")?.passes
-    ).toBe(0);
+    // The arrival nobody checked is gone too, or the pile would never shrink back.
+    const days = new Set(["2026-08-18", "2026-08-19", "2026-08-20"]);
+    expect(report.daily.rows.filter((row) => days.has(row.label))).toEqual([
+      { label: "2026-08-18", arrived: 1, passes: 0, qc_rejects: 1 },
+      { label: "2026-08-19", arrived: 0, passes: 0, qc_rejects: 0 },
+      { label: "2026-08-20", arrived: 0, passes: 0, qc_rejects: 0 },
+    ]);
   });
 
   it("averages checks over the Jakarta days the checker worked", async () => {
