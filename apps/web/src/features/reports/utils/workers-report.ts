@@ -73,8 +73,9 @@ export interface WorkerTotals {
 }
 
 // A row there only for what someone is doing today has nothing in the range.
-const hasRangeWork = (row: WorkerRangeRow) =>
-  row.days_worked > 0 || row.services_processed > 0 || row.qc_checks > 0;
+export const hasRangeWork = (
+  row: Pick<WorkerRangeRow, "days_worked" | "qc_checks" | "services_processed">
+) => row.days_worked > 0 || row.services_processed > 0 || row.qc_checks > 0;
 
 // Only Services started by someone with a day worked count towards the rate.
 export const totalsOf = (rows: WorkerRangeRow[]): WorkerTotals => {

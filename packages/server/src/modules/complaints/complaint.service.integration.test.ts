@@ -10,6 +10,7 @@ import {
   complaintsTable,
   itemImagesTable,
   orderServiceStatusLogsTable,
+  ordersServicesTable,
 } from "@/db/schema";
 import { BadRequestException } from "@/http-exceptions";
 import { captureRejection } from "@/test-support/capture-rejection";
@@ -36,7 +37,7 @@ mock.module("@/utils/s3", () => ({
 // Loaded after the swaps above: a static import would bind the shop's real
 // database and storage before any mock runs.
 const { db } = await import("@/db");
-const { addRework, listComplaints, openComplaint } =
+const { addRework, getComplaintDetail, listComplaints, openComplaint } =
   await import("@/modules/complaints/complaint.service");
 const { createOrder, getOrderDetailById } =
   await import("@/modules/orders/order.service");
@@ -242,16 +243,14 @@ describe("a pair turned down at the counter", () => {
     expect(queueDetail?.line.reworkOf).toMatchObject({
       id: complaint.id,
       openedBy: { name: "Cahya Cashier" },
-      orderService: {
-        id: pair.lineId,
-        pickupEvent: null,
-        service: { name: "Deep Clean" },
-      },
+      orderService: { id: pair.lineId },
       reason: "Sole still stained",
       reworkLines: [{ id: rework.id }],
     });
+    expect(queueDetail?.order.createdBy.id).toBe(shop.admin.id);
 
     const detail = await getOrderDetailById(pair.orderId);
+    expect(detail?.createdBy.id).toBe(shop.admin.id);
     const original = detail?.items[0].services.find(
       (line) => line.id === pair.lineId
     );
@@ -908,6 +907,54 @@ describe("the Complaints list", () => {
       [adidas?.item_code, "Adidas", null, null],
       [nike?.item_code, "Nike", "AF1", "White"],
     ]);
+  });
+
+  it("names who cleaned the Item, and nobody when it was never claimed", async () => {
+    const claimed = await pairOnTheShelf("paid");
+    const unclaimed = await pairOnTheShelf("paid");
+    await testDb
+      .update(ordersServicesTable)
+      .set({ handler_id: shop.cashier.id })
+      .where(eq(ordersServicesTable.id, claimed.lineId));
+    await turnDown(claimed.lineId, false);
+    await turnDown(unclaimed.lineId, false);
+
+    const { items } = await listComplaints(shop.admin);
+    expect(items.map((row) => row.handler_name)).toEqual([
+      null,
+      "Cahya Cashier",
+    ]);
+  });
+});
+
+describe("the Complaint page", () => {
+  it("carries the photos, who took the Order in, each line's history and no cost", async () => {
+    const pair = await pairOnTheShelf("paid");
+    const { complaint, rework } = await turnDown(pair.lineId, true);
+
+    const detail = await getComplaintDetail(shop.admin, complaint.id);
+    expect(
+      detail?.orderService?.statusLogs.map((log) => log.to_status)
+    ).toEqual(["processing", "waiting_qc", "ready_for_pickup"]);
+    expect(detail?.orderService?.statusLogs.at(-1)).toMatchObject({
+      changedBy: { name: "Cahya Cashier" },
+      from_status: "waiting_qc",
+    });
+    expect(detail?.orderService?.order?.createdBy.name).toBe("Ayu Admin");
+    expect(detail?.orderService?.item.images).toEqual([
+      expect.objectContaining({ image_url: expect.any(String) }),
+    ]);
+    expect(detail?.reworkLines).toMatchObject([
+      {
+        id: rework?.id,
+        rework_opened_at: expect.any(Date),
+        rework_opened_by: { name: "Cahya Cashier" },
+        statusLogs: [{ to_status: "queued" }],
+      },
+    ]);
+    const sent = JSON.stringify(detail);
+    expect(sent).not.toContain("cogs_snapshot");
+    expect(sent).not.toContain("image_path");
   });
 });
 

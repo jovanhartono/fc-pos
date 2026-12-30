@@ -34,8 +34,6 @@ interface BadCountProps {
   bad: number;
   // Left out where a count stands on its own, like rejects made in range.
   total?: number;
-  // Words before the figure where no column header names it, as on a phone card.
-  prefix?: string;
   zeroClassName?: string;
 }
 
@@ -45,7 +43,6 @@ interface BadCountProps {
 export const BadCount = ({
   bad,
   total,
-  prefix = "",
   zeroClassName = "text-muted-foreground",
 }: BadCountProps) => {
   if (total !== undefined && total === 0) {
@@ -56,7 +53,7 @@ export const BadCount = ({
   }
   return (
     <Badge className="tabular-nums" variant="danger">
-      {`${prefix}${numberFormatter.format(bad)}`}
+      {numberFormatter.format(bad)}
     </Badge>
   );
 };

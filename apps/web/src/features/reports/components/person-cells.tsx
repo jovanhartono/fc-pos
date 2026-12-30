@@ -25,6 +25,19 @@ export const PersonName = ({
   </span>
 );
 
+interface FigureTileProps {
+  label: string;
+  children: ReactNode;
+}
+
+// One figure on a phone card, where the desktop table has a column.
+export const FigureTile = ({ label, children }: FigureTileProps) => (
+  <span className="grid content-start gap-0.5 rounded-md bg-muted/50 px-2.5 py-2">
+    <span className="text-subhead text-muted-foreground">{label}</span>
+    {children}
+  </span>
+);
+
 interface PaceProps {
   perDay: number | null;
   // What the pace is over: "15 days" on a person, "per checker" on Team.

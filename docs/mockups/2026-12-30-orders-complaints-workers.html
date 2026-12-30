@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders, Complaints and Workers Redesign</title>
+    <style>
+      @font-face {
+        font-family: "Inter Variable";
+        font-weight: 100 900;
+        src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+          format("woff2-variations");
+      }
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --card: #fff;
+        --fg: #1c1c1e;
+        --grey: #6e6e73;
+        --line: #e5e5ea;
+        --field: #d1d1d6;
+        --muted: #f5f5f7;
+        --fill: rgb(118 118 128 / 0.12);
+        --blue: #007aff;
+        --link: #06c;
+        --red: #ff3b30;
+        --dot: #c7c7cc;
+        --good: rgb(52 199 89 / 0.14);
+        --good-fg: #248a3d;
+        --warn: rgb(255 149 0 / 0.16);
+        --warn-fg: #c93400;
+        --bad: rgb(255 59 48 / 0.12);
+        --bad-fg: #d70015;
+        --info: rgb(0 122 255 / 0.12);
+        --info-fg: #0062cc;
+        --radius: 12px;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #000;
+        --card: #1c1c1e;
+        --fg: #fff;
+        --grey: #98989f;
+        --line: #38383a;
+        --field: #48484a;
+        --muted: #2c2c2e;
+        --fill: rgb(118 118 128 / 0.24);
+        --blue: #0a84ff;
+        --link: #2997ff;
+        --red: #ff453a;
+        --dot: #636366;
+        --good: rgb(48 209 88 / 0.18);
+        --good-fg: #30d158;
+        --warn: rgb(255 159 10 / 0.18);
+        --warn-fg: #ff9f0a;
+        --bad: rgb(255 69 58 / 0.18);
+        --bad-fg: #ff6961;
+        --info: rgb(10 132 255 / 0.18);
+        --info-fg: #409cff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          14px/20px "Inter Variable",
+          -apple-system,
+          sans-serif;
+        letter-spacing: -0.006em;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd,
+      ol,
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      button {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      /* Mockup page */
+      .page {
+        max-width: 1064px;
+        margin: 0 auto;
+        padding: 24px 20px 80px;
+      }
+      .page > h1 {
+        font-size: 26px;
+        line-height: 32px;
+        letter-spacing: -0.021em;
+      }
+      .tools {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin: 16px -20px 0;
+        padding: 8px 20px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .seg {
+        display: inline-flex;
+        padding: 2px;
+        border-radius: 9px;
+        background: var(--fill);
+      }
+      .seg button {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--blue);
+        color: #fff;
+      }
+      .block {
+        margin-top: 48px;
+      }
+      .block > h2 {
+        font-size: 20px;
+        line-height: 25px;
+        letter-spacing: -0.021em;
+      }
+      .block > p {
+        max-width: 720px;
+        margin-top: 4px;
+        color: var(--grey);
+      }
+      .pair {
+        display: grid;
+        gap: 28px;
+        margin-top: 16px;
+      }
+      [data-width="phone"] .pair {
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(390px, 100%), 390px)
+        );
+        align-items: start;
+        gap: 28px 40px;
+      }
+      .side {
+        min-width: 0;
+      }
+      .cap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 36px;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .frame {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        background: var(--bg);
+      }
+      [data-width="phone"] .frame {
+        padding: 12px;
+      }
+      .frame.narrow {
+        max-width: 672px;
+      }
+
+      /* App parts */
+      .g {
+        color: var(--grey);
+      }
+      .m {
+        font-weight: 500;
+      }
+      .red {
+        color: var(--red);
+      }
+      .badred {
+        color: var(--bad-fg);
+      }
+      .lk {
+        color: var(--link);
+        font-weight: 500;
+        text-decoration: none;
+        border: 0;
+        padding: 0;
+        background: none;
+        text-align: left;
+      }
+      .lk.red {
+        color: var(--red);
+      }
+      .s {
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .xs {
+        font-size: 12px;
+        line-height: 16px;
+      }
+      .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .end {
+        justify-self: end;
+        text-align: right;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .good {
+        background: var(--good);
+        color: var(--good-fg);
+      }
+      .warn {
+        background: var(--warn);
+        color: var(--warn-fg);
+      }
+      .bad {
+        background: var(--bad);
+        color: var(--bad-fg);
+      }
+      .info {
+        background: var(--info);
+        color: var(--info-fg);
+      }
+      .plain {
+        background: var(--fill);
+      }
+      .btn {
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .btn.sq {
+        width: 36px;
+        padding: 0;
+      }
+      [data-width="phone"] .btn {
+        height: 44px;
+      }
+      [data-width="phone"] .btn.sq {
+        width: 44px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+      }
+      .pad {
+        padding: 16px;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .top {
+        align-items: flex-start;
+      }
+      .title {
+        font-size: 26px;
+        line-height: 32px;
+        font-weight: 700;
+        letter-spacing: -0.021em;
+      }
+      .code {
+        font-size: 20px;
+        line-height: 25px;
+        font-weight: 500;
+        letter-spacing: -0.021em;
+      }
+      [data-width="phone"] .code {
+        font-size: 17px;
+        line-height: 22px;
+      }
+      .quote {
+        font-size: 17px;
+        line-height: 23px;
+        letter-spacing: -0.017em;
+      }
+      .head {
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 600;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 24px;
+      }
+      .facts.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .facts.two,
+      [data-width="phone"] .facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      [data-width="phone"] .facts .wide {
+        grid-column: 1 / -1;
+      }
+      .facts dt {
+        color: var(--grey);
+        font-size: 12px;
+        line-height: 16px;
+        margin-bottom: 2px;
+      }
+      .facts dd + dd {
+        margin-top: 2px;
+      }
+      .rule {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      .bar {
+        height: 6px;
+        max-width: 448px;
+        border-radius: 99px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+      }
+      .tap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 0;
+        border: 0;
+        background: none;
+        text-align: left;
+      }
+      .tap:hover .t {
+        color: var(--link);
+      }
+      .grid2 {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        align-items: start;
+      }
+      .span {
+        grid-column: 1 / -1;
+      }
+      .chev {
+        flex: none;
+        color: var(--dot);
+        font-size: 18px;
+        line-height: 1;
+      }
+      .step {
+        padding-left: 20px;
+      }
+      .list > * + * {
+        border-top: 1px solid var(--line);
+      }
+      .list .tap {
+        padding: 12px 16px;
+      }
+      .note {
+        padding: 12px;
+      }
+      .box {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding: 12px;
+        text-align: left;
+      }
+      .box .grid2 {
+        gap: 4px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      th {
+        height: 36px;
+        padding: 0 12px;
+        color: var(--grey);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 10px 12px;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      tr + tr td {
+        border-top: 1px solid var(--line);
+      }
+      th.r,
+      td.r {
+        text-align: right;
+      }
+      tr[data-go] {
+        cursor: pointer;
+      }
+      tr[data-go]:hover td {
+        background: var(--muted);
+      }
+
+      /* Timeline */
+      .tl li {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        padding: 0 0 14px 22px;
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .tl li:last-child {
+        padding-bottom: 0;
+      }
+      .tl li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 5px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dot);
+      }
+      .tl li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 5.5px;
+        top: 17px;
+        bottom: -1px;
+        width: 1px;
+        background: var(--line);
+      }
+      .tl li.r::before {
+        background: var(--red);
+      }
+      .tl li.now::before {
+        background: var(--blue);
+      }
+
+      /* Workers */
+      .worker {
+        display: grid;
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--fill);
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .tiles > span {
+        display: grid;
+        align-content: start;
+        gap: 2px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--muted);
+      }
+      .backbar {
+        min-height: 28px;
+        margin-bottom: 8px;
+      }
+      .ba td:first-child {
+        width: 24%;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body data-width="phone">
+    <main class="page">
+      <h1>Orders, Complaints and Workers</h1>
+      <p class="g">
+        Today beside Proposed. Names, numbers and times are made up. In section
+        3, tap through the Proposed screens.
+      </p>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Screen width">
+          <button type="button" data-set="width" data-value="phone">
+            Phone
+          </button>
+          <button type="button" data-set="width" data-value="laptop">
+            Laptop
+          </button>
+        </div>
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" data-set="theme" data-value="light">
+            Light
+          </button>
+          <button type="button" data-set="theme" data-value="dark">Dark</button>
+        </div>
+      </div>
+      <div id="blocks"></div>
+    </main>
+
+    <script>
+      const state = {
+        width: "phone",
+        theme: "light",
+        timeline: "a",
+        workers: "a",
+        flow: ["complaints"],
+      };
+      const isPhone = () => state.width === "phone";
+
+      const ITEM = "New Balance · 574 · blue · 37";
+      const CODE = "#GLC/18122026/6";
+      const SERVICE = "Deep Clean Standard (Shoes / Hat)";
+      const PHONE = "+6281200000081";
+      const CHEV = `<span class="chev" aria-hidden="true">›</span>`;
+      const badge = (tone, label) =>
+        `<span class="badge ${tone}">${label}</span>`;
+      const link = (label, go) =>
+        go
+          ? `<button type="button" class="lk" data-go="${go}">${label}</button>`
+          : `<span class="lk">${label}</span>`;
+      const fact = (label, value, sub = "", cls = "") =>
+        `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd>${sub ? `<dd class="s n g">${sub}</dd>` : ""}</div>`;
+
+      /* 1. Order header */
+      const orderTop = `
+        <div class="row between top">
+          <div class="row wrap"><span class="code n">${CODE}</span>${badge("info", "Processing")}${badge("good", "Paid")}</div>
+          <div class="row"><span class="btn row">Print</span><span class="btn sq row" style="justify-content:center">⋮</span></div>
+        </div>`;
+      const progress = (extra) => `
+        <div class="stack" style="gap:6px"><span class="n">Picked up 1/2${extra}</span><div class="bar"><i style="width:50%"></i></div></div>`;
+      const orderToday = () => `
+        <div class="card pad stack">
+          <div class="stack" style="gap:8px">${orderTop}
+            <p class="g">${link("Rina Oktavia")} · ${PHONE} · Fresclean Greenlake City · 18 Dec 2026, 09:22 · Courier: Dimas Arya</p>
+          </div>
+          ${progress(` <span class="g">&nbsp;1 remaining</span>`)}
+          <div class="card note" style="background:var(--muted)"><p class="xs g m">Notes</p><p style="margin-top:4px">Call before delivering.</p></div>
+        </div>`;
+      const orderNew = () => `
+        <div class="card pad stack">${orderTop}
+          <dl class="facts">
+            ${fact("Customer", link("Rina Oktavia"), `<span class="lk">${PHONE}</span>`)}
+            ${fact("Created by", `<span class="m">Rangga Wijaya</span>`, "18 Dec 09:22")}
+            ${fact("Store", `<span class="m">Fresclean Greenlake City</span>`, "Courier: Dimas Arya", "wide")}
+          </dl>
+          ${progress("")}
+          <dl class="facts" style="display:block">${fact("Notes", "Call before delivering.")}</dl>
+        </div>`;
+
+      const ORDERS = [
+        [
+          CODE,
+          "Fresclean Greenlake City",
+          "18 Dec 09:22",
+          "Rangga Wijaya",
+          "Rina Oktavia",
+          PHONE,
+          "1/2",
+          badge("info", "Processing"),
+          badge("good", "Paid"),
+          "Rp 170.000",
+        ],
+        [
+          "#BSD/28122026/14",
+          "Fresclean BSD",
+          "28 Dec 13:25",
+          "Maya Puspita",
+          "Tono Wirawan",
+          "+6281200000042",
+          "1/1",
+          badge("good", "Ready for Pickup"),
+          badge("bad", "Unpaid"),
+          "Rp 85.000",
+        ],
+      ];
+      const ordersTable = (isNew) => `
+        <div class="card"><table>
+          <colgroup><col style="width:19%"><col style="width:${isNew ? 13 : 12}%"><col style="width:18%"><col style="width:10%"><col style="width:17%"><col style="width:10%"><col></colgroup>
+          <tr><th>Order code</th><th>${isNew ? "Created" : "Created at"}</th><th>Customer</th><th>Items ready</th><th>Fulfillment</th><th>Payment</th><th class="r">Total</th></tr>
+          ${ORDERS.map(
+            (
+              o
+            ) => `<tr><td><span class="m n">${o[0]}</span><br><span class="s">${o[1]}</span></td>
+            <td class="s n">${o[2]}${isNew ? `<br><span class="g">${o[3]}</span>` : ""}</td>
+            <td>${link(o[4])}<br><span class="s n">${o[5]}</span></td><td class="n">${o[6]}</td><td>${o[7]}</td><td>${o[8]}</td><td class="r n">${o[9]}</td></tr>`
+          ).join("")}
+        </table></div>`;
+
+      /* 2. Timeline. Each row: what, who, when, gap, note, tone */
+      const HISTORY = [
+        ["Received", "Rangga Wijaya", "18 Dec 09:22", ""],
+        ["Work Started", "Sari Lestari", "18 Dec 12:28", "waited 3h 06m"],
+        ["Sent to QC", "Sari Lestari", "19 Dec 10:13", ""],
+        [
+          "QC Rejected",
+          "Bima Santoso",
+          "19 Dec 11:02",
+          "on the shelf 49m",
+          "Stain still on the toe box",
+          "r",
+        ],
+        ["Work Started", "Sari Lestari", "19 Dec 13:10", ""],
+        ["Sent to QC", "Sari Lestari", "19 Dec 15:40", ""],
+        ["QC Passed", "Bima Santoso", "19 Dec 16:05", "on the shelf 25m"],
+        ["Picked Up", "Rangga Wijaya", "20 Dec 14:43", ""],
+        [
+          "Complaint #14",
+          "Rangga Wijaya",
+          "29 Dec 10:20",
+          "",
+          "Colour faded on the upper",
+          "r",
+          "complaint",
+        ],
+        ["Rework 1 Opened", "Rangga Wijaya", "29 Dec 10:26", ""],
+      ];
+      const REWORK_HISTORY = [
+        ["Rework Opened", "Rangga Wijaya", "29 Dec 10:26", ""],
+        [
+          "Work Started",
+          "Dewi Anggraini",
+          "30 Dec 09:05",
+          "",
+          "",
+          "now",
+          "",
+          "2h 10m so far",
+        ],
+      ];
+      const timelineNew = (rows, showGaps) =>
+        `<div class="stack" style="gap:12px"><h3 class="head">Timeline</h3><ol class="tl">${rows
+          .map(([what, who, when, gap, note, tone = "", go, running]) => {
+            const right = running ?? (showGaps ? gap : "");
+            const label = go
+              ? `<button type="button" class="lk red" data-go="${go}">${what} ›</button>`
+              : `<span class="m">${what}</span>`;
+            return `<li class="${tone}">${label}<span class="g n end">${when}</span><span class="g">${who}</span><span class="g n end">${right}</span>${note ? `<span class="span">${note}</span>` : ""}</li>`;
+          })
+          .join("")}</ol></div>`;
+      const OLD_LABEL = {
+        "Work Started": "In Progress",
+        "Sent to QC": "Waiting QC",
+        "QC Rejected": "QC Reject",
+        "QC Passed": "Ready for Pickup",
+        "Complaint #14": "Complaint Opened",
+        "Rework 1 Opened": "Rework Started",
+      };
+      const timelineToday = (rows) => {
+        const shown = rows.filter((r) => r[0] !== "Received");
+        return `<div><p class="row" style="gap:6px"><span class="g" style="width:16px">⌄</span><span class="head">Timeline <span class="g" style="font-weight:400">· ${shown.length}</span></span></p>
+          <div class="stack s" style="gap:8px;margin-top:12px;padding-left:22px">${shown
+            .map(([what, who, when, , note]) => {
+              const old = OLD_LABEL[what] ?? what;
+              const date = when.replace(/^(\d+ \w+) /u, "$1 2026, ");
+              return `<div class="stack" style="gap:4px"><p class="m">${old}</p><p>${who} · ${date}</p>${what === "Picked Up" ? "<p>Completed from order pickup desk</p>" : ""}${note ? `<p>${note}</p>` : ""}</div>`;
+            })
+            .join("")}</div></div>`;
+      };
+      const sheet = (body) =>
+        `<div class="stack" style="gap:20px"><p class="quote" style="font-weight:600">${SERVICE}</p><div>${badge("good", "Picked Up")}</div>${body}</div>`;
+
+      /* 3. Complaints */
+      const COMPLAINTS = [
+        {
+          item: ITEM,
+          code: CODE,
+          tag: "I001",
+          customer: "Rina Oktavia",
+          service: SERVICE,
+          by: "Sari Lestari",
+          store: "Fresclean Greenlake City",
+          reason: "Colour faded on the upper",
+          when: "29 Dec 10:20",
+          outcome: badge("good", "Reworked"),
+          go: "complaint",
+        },
+        {
+          item: "Puma · Suede · black · 42",
+          code: "#BSD/10122026/13",
+          tag: "I003",
+          customer: "Tono Wirawan",
+          service: "Unyellowing",
+          by: "Budi Hartono",
+          store: "Fresclean BSD",
+          reason: "Midsole still yellow near the heel",
+          when: "18 Dec 09:24",
+          outcome: badge("warn", "Pending"),
+        },
+        {
+          item: "Compass · Gazelle · olive · 39",
+          code: "#BKS/08122026/2",
+          tag: "I001",
+          customer: "Fajar Hidayat",
+          service: "Repaint Upper",
+          by: "Dewi Anggraini",
+          store: "Fresclean Bekasi",
+          reason: "Paint cracked after two days",
+          when: "15 Dec 17:40",
+          outcome: badge("bad", "Refunded"),
+        },
+      ];
+      const listHead = `<div class="row" style="margin-bottom:16px"><span class="title">Complaints</span>${badge("plain", "3 complaints")}</div>`;
+      const complaintsToday = () =>
+        listHead +
+        (isPhone()
+          ? `<div class="card list">${COMPLAINTS.map(
+              (c) =>
+                `<div class="tap"><span class="grid2"><span class="m">${c.customer}</span><span class="s n end">${c.when}</span><span class="s n">${c.code} · ${c.tag}</span><span class="end">${c.outcome}</span><span class="s span">${c.item}</span></span></div>`
+            ).join("")}</div>`
+          : `<div class="card"><table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:18%"><col style="width:13%"><col></colgroup>
+            <tr><th>Complaint</th><th>Customer</th><th>Store</th><th>Outcome</th><th class="r">Opened</th></tr>
+            ${COMPLAINTS.map((c) => `<tr><td><span class="m n">${c.code}</span><br><span class="s">${c.tag} · ${c.item}</span><br><span class="s">${c.service}</span></td><td>${link(c.customer)}</td><td>${c.store}</td><td>${c.outcome}</td><td class="r s n g">${c.when}</td></tr>`).join("")}</table></div>`);
+      const complaintsNew = () =>
+        listHead +
+        (isPhone()
+          ? `<div class="card list">${COMPLAINTS.map(
+              (c) =>
+                `<button type="button" class="tap" ${c.go ? `data-go="${c.go}"` : ""}><span class="grid2"><span class="m t">${c.item}</span><span class="end">${c.outcome}</span><span class="s n g">${c.code} · ${c.customer}</span><span class="s n g end">${c.when.slice(0, 6)}</span><span class="s g span">${c.service} · <span style="white-space:nowrap">cleaned by ${c.by}</span></span><span class="s span">${c.reason}</span></span>${CHEV}</button>`
+            ).join("")}</div>`
+          : `<div class="card"><table><colgroup><col style="width:37%"><col style="width:17%"><col style="width:21%"><col style="width:12%"><col></colgroup>
+            <tr><th>Complaint</th><th>Cleaned by</th><th>Order</th><th>Outcome</th><th class="r">Opened</th></tr>
+            ${COMPLAINTS.map((c) => `<tr ${c.go ? `data-go="${c.go}"` : ""}><td><span class="m">${c.item}</span><br><span class="s g">${c.service}</span><br><span class="s">${c.reason}</span></td><td>${c.by}</td><td><span class="n">${link(c.code, c.go ? "order" : "")}</span> <span class="s g">${c.tag}</span><br><span class="s g">${c.customer}</span></td><td>${c.outcome}</td><td class="r s n g">${c.when}</td></tr>`).join("")}</table></div>`);
+
+      const complaintHead = (isNew) => `
+        <div class="row between"><span class="title">Complaint #14</span></div><p class="g" style="margin-top:-20px">Rework 1 is still in the workshop, so the next one waits.</p>
+        <div class="stack" style="gap:12px"><p class="row wrap">${badge("good", "Reworked")}<span class="n">${isNew ? `<span class="g">Opened 29 Dec 10:20 by Rangga Wijaya</span>` : `<span class="g">Opened</span> 29 Dec 2026 10:20 <span class="g">by</span> Rangga Wijaya`}</span></p><p class="quote">“Colour faded on the upper”</p></div>`;
+      const workRow = ({
+        title,
+        tone,
+        status,
+        who,
+        passed,
+        when,
+        go,
+        nested,
+      }) =>
+        `<button type="button" class="tap ${nested ? "step" : ""}" ${go ? `data-go="${go}"` : ""}><span class="grid2"><span class="t">${title}</span><span class="end">${badge(tone, status)}</span><span class="s">${who}${passed ? `<span class="g"> · passed by ${passed}</span>` : ""}</span><span class="s n g end">${when}</span></span>${CHEV}</button>`;
+      const REWORK_ROW = {
+        title: "Rework 1",
+        tone: "info",
+        status: "In Progress",
+        who: "Dewi Anggraini",
+        when: "30 Dec 09:05",
+      };
+      const complaintToday =
+        () => `<div class="stack" style="gap:24px">${complaintHead(false)}
+        <dl class="facts four" style="border-block:1px solid var(--line);padding-block:16px">
+          ${fact("Item", `<span class="m">${ITEM}</span>`, `<span style="color:var(--fg)">${CODE}-I001</span>`)}
+          ${fact("Service", `<span class="m">${SERVICE}</span>`, badge("good", "Picked Up"))}
+          ${fact("Order", link(CODE), `<span style="color:var(--fg)">Fresclean Greenlake City</span>`)}
+          ${fact("Customer", link("Rina Oktavia"), `<span style="color:var(--fg)">${PHONE}</span>`)}
+        </dl>
+        <div><h3 class="head">Reworks <span class="g" style="font-weight:400">· 1</span></h3><div style="margin-top:10px;border-block:1px solid var(--line)">${workRow(REWORK_ROW)}</div></div></div>`;
+      const complaintNew =
+        () => `<div class="stack" style="gap:24px">${complaintHead(true)}
+        <section><h3 class="head">${ITEM}</h3><p class="s n" style="margin-top:2px">${link(CODE, "order")}<span class="g"> · I001</span></p>
+          <div style="margin-top:12px;border-block:1px solid var(--line)">
+            ${workRow({ title: SERVICE, tone: "good", status: "Picked Up", who: "Sari Lestari", passed: "Bima Santoso", when: "20 Dec 14:43", go: "original" })}
+            ${workRow({ ...REWORK_ROW, go: "rework", nested: true })}
+          </div></section>
+        <dl class="facts two">${fact("Customer", link("Rina Oktavia"), `<span class="lk">${PHONE}</span>`)}${fact("Store", `<span class="m">Fresclean Greenlake City</span>`)}</dl></div>`;
+
+      const orderPage =
+        () => `<div class="stack">${orderNew()}<h3 class="head">Items · 2</h3>
+        <div class="card pad"><p class="m">${ITEM}</p><p class="s n">${CODE}-I001</p><div class="rule" style="margin-top:12px;padding-top:4px">
+          ${workRow({ title: SERVICE, tone: "good", status: "Picked Up", who: "Sari Lestari", when: "Rp 85.000", go: "original" })}
+          <button type="button" class="tap step" data-go="complaint"><span class="grid2"><span class="red">Complaint #14</span><span class="s n g end">29 Dec</span><span class="s span">Colour faded on the upper</span></span>${CHEV}</button>
+          ${workRow({ ...REWORK_ROW, when: "Rp 0", go: "rework", nested: true })}</div></div></div>`;
+
+      /* 4. Rework card, on Queue detail */
+      const cardToday = `<div class="box" style="border:1px solid color-mix(in srgb, var(--blue) 40%, transparent);border-radius:10px;background:color-mix(in srgb, var(--blue) 5%, transparent)"><span class="stack" style="gap:6px;flex:1"><span class="m"><span style="color:var(--blue)">↻</span> Rework of ${SERVICE}</span><span class="xs g">First done by Sari Lestari · picked up 20 Dec 2026, 14:43</span><span>“Colour faded on the upper”</span></span>${CHEV}</div>`;
+      const cardNew = `<button type="button" class="box card" data-go="complaint"><span class="stack" style="gap:4px;flex:1"><span class="red">Complaint #14</span><span>Colour faded on the upper</span><span class="s g">First cleaned by Sari Lestari</span></span>${CHEV}</button>`;
+      const queueTop = `<div><p class="title">${ITEM}</p><p class="title">${SERVICE}</p><p class="g n" style="margin-top:4px">${CODE}-I001</p></div>`;
+      const queueState = (isRework) =>
+        `<div class="row between wrap"><span class="row">${isRework ? badge("info", "In Progress") + badge("info", "Rework") : badge("good", "Picked Up")}</span><span class="xs g">Handler <span class="m" style="color:var(--fg)">${isRework ? "Dewi Anggraini" : "Sari Lestari"}</span></span></div>`;
+      const queueToday =
+        () => `<div class="stack" style="gap:20px">${queueTop}${queueState(true)}${cardToday}
+        <dl class="facts two rule">${fact("Order", link(CODE))}${fact("Store", "GLC")}${fact("Customer", link("Rina Oktavia"))}${fact("Phone", `<span class="lk n">${PHONE}</span>`)}${fact("Items ready", "1/2")}${fact("Received", "18 Dec 2026, 09:22")}</dl>
+        <div class="rule row" style="gap:6px"><span class="g" style="width:16px">›</span><span class="head">Timeline <span class="g" style="font-weight:400">· 2</span></span></div></div>`;
+      const queueNew = (
+        isRework = true
+      ) => `<div class="stack" style="gap:20px">${queueTop}${queueState(isRework)}${isRework ? cardNew : ""}
+        <dl class="facts two rule">${fact("Order", link(CODE, "order"))}${fact("Store", "GLC")}${fact("Customer", link("Rina Oktavia"), `<span class="lk">${PHONE}</span>`)}${fact("Items ready", "1/2")}</dl>
+        <div class="rule">${timelineNew(isRework ? REWORK_HISTORY : HISTORY, state.timeline === "b")}</div></div>`;
+
+      /* 5. Workers. 177 / 15 = 11,8 and 88 / 11 = 8,0 */
+      const WORKERS = [
+        {
+          name: "Sari Lestari",
+          chip: "GRH",
+          live: `<span style="color:var(--good-fg)">● On shift</span> · 7 in hand · moved 12m ago`,
+          split: "GRH 156 · BSD 21",
+          done: 177,
+          days: "15 days",
+          pace: "11,8",
+          qc: ["9", "5,1%"],
+          cp: ["2", "1,2%"],
+        },
+        {
+          name: "Dewi Anggraini",
+          chip: "FMK",
+          live: `<span class="badred">No clock-in</span> · 4 in hand · moved 38m ago`,
+          done: 88,
+          days: "11 days",
+          pace: "8,0",
+          qc: ["0"],
+          cp: ["0"],
+        },
+        {
+          name: "Budi Hartono",
+          chip: "CR6",
+          live: `<span style="color:var(--good-fg)">● On shift</span> · 3 in hand · moved 5m ago`,
+          done: 3,
+          days: "1 day",
+          pace: "3,0",
+          qc: ["—"],
+          cp: ["—"],
+        },
+      ];
+      const initials = (name) =>
+        name
+          .split(" ")
+          .map((w) => w[0])
+          .join("");
+      const count = ([value, rate]) =>
+        `<span class="n ${rate ? "badred" : "g"}">${value}</span>${rate && state.workers === "b" ? `<span class="s n g">${rate}</span>` : ""}`;
+      const workersToday = () =>
+        `<div class="card list">${WORKERS.map(
+          (
+            w
+          ) => `<div class="worker"><span class="row"><span class="row" style="flex:1;gap:10px"><span class="avatar">${initials(w.name)}</span><span class="stack" style="gap:2px"><span class="m">${w.name} ${badge("plain", w.chip)}</span><span class="s g">${w.live}</span>${w.split ? `<span class="s g n">${w.split}</span>` : ""}</span></span><span style="white-space:nowrap"><span class="m n">${w.done}</span> <span class="g">Services</span></span>${CHEV}</span>
+          <span class="s g n row wrap">${w.pace}/day · ${w.days}${w.qc[1] ? badge("bad", `QC ${w.qc[0]}`) : ""}${w.cp[1] ? badge("bad", `Complaints ${w.cp[0]}`) : ""}</span></div>`
+        ).join("")}</div>`;
+      const workersNew = () =>
+        `<div class="card list">${WORKERS.map(
+          (
+            w
+          ) => `<div class="worker"><span class="row"><span class="avatar">${initials(w.name)}</span><span class="m" style="flex:1;min-width:0">${w.name} ${badge("plain", w.chip)}</span><span class="stack end" style="gap:0;white-space:nowrap"><span><span class="m n">${w.done}</span> <span class="g">Services</span></span><span class="s g n">${w.days}</span></span>${CHEV}</span>
+          <span class="s g n">${w.live}${w.split ? `<br>${w.split}` : ""}</span>
+          <span class="tiles"><span><span class="s g">Per day</span><span class="n">${w.pace}</span></span><span><span class="s g">QC rejects</span>${count(w.qc)}</span><span><span class="s g">Complaints</span>${count(w.cp)}</span></span></div>`
+        ).join("")}</div>`;
+
+      const SCREENS = {
+        complaints: complaintsNew,
+        complaint: complaintNew,
+        order: orderPage,
+        original: () => queueNew(false),
+        rework: () => queueNew(true),
+      };
+      const flow = () => {
+        const back =
+          state.flow.length > 1
+            ? `<button type="button" class="lk" data-back>‹ Back</button>`
+            : "";
+        return `${back ? `<div class="backbar">${back}</div>` : ""}${SCREENS[state.flow.at(-1)]()}`;
+      };
+
+      const seg = (key, a, b) =>
+        `<span class="seg" role="group" aria-label="Option"><button type="button" data-set="${key}" data-value="a">${a}</button><button type="button" data-set="${key}" data-value="b">${b}</button></span>`;
+      const pair = (today, proposed, { control = "", cls = "" } = {}) =>
+        `<div class="pair"><div class="side"><div class="cap">Today</div><div class="frame ${cls}">${today}</div></div><div class="side" data-proposed><div class="cap">Proposed${control}</div><div class="frame ${cls}">${proposed}</div></div></div>`;
+      const block = (title, text, body) =>
+        `<section class="block"><h2>${title}</h2><p>${text}</p>${body}</section>`;
+
+      const render = () => {
+        document.body.dataset.width = state.width;
+        document.documentElement.dataset.theme = state.theme;
+        document.querySelector("#blocks").innerHTML = [
+          block(
+            "1. Order Header and Who Created It",
+            "Each fact has its own label. The creator sits with the date, and the phone number becomes a call link. The pickup bar goes away once everything is picked up.",
+            pair(orderToday(), orderNew())
+          ),
+          block(
+            "2. Timeline",
+            "What happened is black, who and when are grey, and dates line up on the right. Red marks a QC reject or a Complaint. It now starts from when the Order was received.",
+            pair(
+              sheet(timelineToday(HISTORY)),
+              sheet(timelineNew(HISTORY, state.timeline === "b")),
+              {
+                control: seg("timeline", "A: Dates Only", "B: With Waits"),
+                cls: "narrow",
+              }
+            )
+          ),
+          block(
+            "3. Complaints",
+            "Each row leads with the Item, then its Order, who cleaned it and what the Customer said. Tap the first Complaint, then the Order code, the Service or Rework 1.",
+            pair(
+              complaintsToday() +
+                `<div style="height:32px"></div>` +
+                complaintToday(),
+              flow()
+            )
+          ),
+          block(
+            "4. Rework Card",
+            "It keeps only what the page doesn't already say: which Complaint, what's wrong and who cleaned it first. Shown on Queue detail; the Order's line sheet uses the same card.",
+            pair(queueToday(), queueNew(true))
+          ),
+          block(
+            "5. Workers on a Phone",
+            "The same shape as the Checkers cards. Laptop keeps its table.",
+            isPhone()
+              ? pair(workersToday(), workersNew(), {
+                  control: seg("workers", "A: Counts", "B: With Rates"),
+                })
+              : `<p style="margin-top:16px">Switch to Phone to see it.</p>`
+          ),
+        ].join("");
+        for (const b of document.querySelectorAll("[data-set]")) {
+          b.setAttribute(
+            "aria-pressed",
+            String(state[b.dataset.set] === b.dataset.value)
+          );
+        }
+      };
+
+      document.addEventListener("click", (event) => {
+        const el = event.target.closest("[data-set], [data-go], [data-back]");
+        if (!el) return;
+        const inFlow =
+          el.closest(".block") === document.querySelectorAll(".block")[2];
+        if (el.dataset.set) state[el.dataset.set] = el.dataset.value;
+        else if (!inFlow) return;
+        else if ("back" in el.dataset) state.flow.pop();
+        else state.flow.push(el.dataset.go);
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>

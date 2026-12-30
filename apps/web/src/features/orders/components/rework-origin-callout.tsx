@@ -1,69 +1,41 @@
-import { ArrowRight01Icon, ReloadIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import type { MouseEvent } from "react";
 
-import { formatOrderDateTime } from "@/features/orders/lib/format";
+import { RowChevron } from "@/components/message-row";
+import { useLeaveSheetLink } from "@/hooks/use-leave-sheet-link";
 
 interface ReworkOriginCalloutProps {
   reworkOf: {
     id: number;
     reason: string;
-    orderService: {
-      service: { name: string } | null;
-      handler: { name: string } | null;
-    };
+    orderService: { handler: { name: string } | null };
   };
-  firstPickupAt: string | null;
-  // The order sheet closes itself so the Complaint page is not hidden under it.
-  onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-// The worker needs which OrderService the Customer turned down, and why,
-// before redoing it.
-export const ReworkOriginCallout = ({
-  reworkOf,
-  firstPickupAt,
-  onNavigate,
-}: ReworkOriginCalloutProps) => {
-  const original = reworkOf.orderService;
-  const serviceName = original.service?.name ?? "Service";
-  const firstDoneBy = [
-    `First done by ${original.handler?.name ?? "unassigned"}`,
-    firstPickupAt ? `picked up ${formatOrderDateTime(firstPickupAt)}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
+// What the worker needs before redoing it: what the Customer said is wrong, and
+// who to ask about the first clean.
+export const ReworkOriginCallout = ({ reworkOf }: ReworkOriginCalloutProps) => {
+  const leaveSheet = useLeaveSheetLink();
   return (
     <Link
-      aria-label={`See complaint: rework of ${serviceName}`}
-      className="grid gap-1.5 rounded-md border border-info/40 bg-info/5 p-3 text-body transition-colors outline-none hover:bg-info/10 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
-      onClick={onNavigate}
+      className="flex items-center gap-2 rounded-lg border bg-card p-3 text-body transition-colors hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none"
+      onClick={leaveSheet}
       params={{ complaintId: String(reworkOf.id) }}
       // A worker scrolling past the box has not asked for the Complaint.
       preload={false}
       to="/complaints/$complaintId"
     >
-      <span className="flex items-start gap-1.5 font-medium">
-        <HugeiconsIcon
-          icon={ReloadIcon}
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-info"
-          strokeWidth={2}
-        />
-        <span className="min-w-0 flex-1">Rework of {serviceName}</span>
-        <HugeiconsIcon
-          icon={ArrowRight01Icon}
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          strokeWidth={2}
-        />
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="text-destructive">Complaint #{reworkOf.id}</span>
+        <span className="wrap-break-word whitespace-pre-wrap">
+          {reworkOf.reason}
+        </span>
+        {reworkOf.orderService.handler !== null && (
+          <span className="text-subhead text-muted-foreground">
+            First cleaned by {reworkOf.orderService.handler.name}
+          </span>
+        )}
       </span>
-      <span className="text-footnote text-muted-foreground">{firstDoneBy}</span>
-      <blockquote className="whitespace-pre-wrap">
-        “{reworkOf.reason}”
-      </blockquote>
+      <RowChevron />
     </Link>
   );
 };

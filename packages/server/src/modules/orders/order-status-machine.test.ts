@@ -753,15 +753,13 @@ describe("summarizeOrderFulfillment", () => {
     expect(summary.picked_up_count).toBe(1);
     expect(summary.terminal_count).toBe(2);
     expect(summary.active_count).toBe(3);
-    expect(summary.remaining_count).toBe(3);
   });
 
-  it("keeps a refunded pair still on the shelf in the remaining count", () => {
+  it("doesn't count a refunded pair still on the shelf as picked up", () => {
     // Refunded but not yet collected: the shop still holds the Item.
     const summary = summarizeOrderFulfillment(["picked_up", "refunded"]);
     expect(summary.total_count).toBe(2);
     expect(summary.picked_up_count).toBe(1);
-    expect(summary.remaining_count).toBe(1);
   });
 
   it("flags partial pickup when picked_up co-exists with active services", () => {

@@ -12,6 +12,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
 
 import { CopyValue } from "@/components/copy-value";
+import { Fact, FactDetail } from "@/components/fact";
+import { PhoneLink } from "@/components/phone-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -30,7 +32,8 @@ import { OrderCourierForm } from "@/features/orders/components/order-courier-for
 import { OrderDeliveryFeeForm } from "@/features/orders/components/order-delivery-fee-form";
 import {
   CODE_HEADING,
-  META_LINE,
+  ORDER_FACT_WIDE,
+  ORDER_FACTS,
 } from "@/features/orders/components/order-detail-parts";
 import {
   CancelOrderForm,
@@ -38,12 +41,11 @@ import {
 } from "@/features/orders/components/order-line-reversal-form";
 import { OrderPickupEventDialog } from "@/features/orders/components/order-pickup-event-dialog";
 import { useNotifyCustomer } from "@/features/orders/hooks/use-notify-customer";
-import { formatOrderDateTime } from "@/features/orders/lib/format";
 import type { OrderActionGates } from "@/features/orders/lib/order-action-gates";
 import { showsPickupProgress } from "@/features/orders/lib/order-sheet";
 import { buildTrackingUrl } from "@/features/orders/lib/tracking-link";
 import { usePrintReceiptMutation } from "@/features/printing/hooks/use-print-receipt";
-import { cn } from "@/lib/utils";
+import { formatListDate } from "@/lib/dayjs";
 import { useDialog } from "@/stores/dialog-store";
 
 interface OrderIdentityStripProps {
@@ -193,14 +195,10 @@ export const OrderIdentityStrip = ({
     gates.canCancelOrder ||
     gates.canRefundWholeOrder ||
     gates.canOpenComplaint;
-  const meta = [
-    detail.customer.phone_number,
-    detail.store?.name,
-    formatOrderDateTime(detail.created_at),
-    detail.collectedBy ? `Courier: ${detail.collectedBy.name}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  // A refunded pair never counts as picked up, so the count alone would keep the
+  // bar on an Order with nothing left in the shop.
+  const hasItemsToHandOver =
+    fulfillment.active_count > 0 || collectableCount > 0;
 
   // An express pair can be announced while the rest is still being cleaned.
   const canNotify = detail.fulfillment.ready_for_pickup_count > 0;
@@ -240,116 +238,128 @@ export const OrderIdentityStrip = ({
   return (
     <Card className="mb-4 sm:mb-6">
       <CardContent className="grid gap-4">
-        <div className="grid gap-2">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h1 className={CODE_HEADING}>
-                <CopyValue label="order code" value={detail.code} />
-              </h1>
-              <OrderBadges order={detail} />
-              {detail.notified && <NotifiedLabel />}
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              {renderNotifyButton("hidden sm:inline-flex")}
-              {renderPickupButton("hidden sm:inline-flex")}
-              <Button
-                icon={<HugeiconsIcon icon={PrinterIcon} className="size-4" />}
-                loading={printReceiptMutation.isPending}
-                onClick={() => printReceiptMutation.mutate()}
-                type="button"
-                variant="outline"
-              >
-                Print
-              </Button>
-              {hasMenu ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        aria-label="More actions"
-                        icon={
-                          <HugeiconsIcon
-                            icon={MoreVerticalIcon}
-                            className="size-4"
-                          />
-                        }
-                        size="icon"
-                        variant="outline"
-                      />
-                    }
-                  />
-                  <DropdownMenuContent
-                    align="end"
-                    className="w-auto min-w-48 whitespace-nowrap"
-                  >
-                    {trackingUrl ? (
-                      <DropdownMenuItem onClick={handleCopyTrackingLink}>
-                        <HugeiconsIcon icon={CopyLinkIcon} className="size-4" />
-                        Copy Tracking Link
-                      </DropdownMenuItem>
-                    ) : null}
-                    {gates.canManageCourier ? (
-                      <DropdownMenuItem onClick={openCourierDialog}>
-                        <HugeiconsIcon
-                          icon={DeliveryTruck01Icon}
-                          className="size-4"
-                        />
-                        Set Courier
-                      </DropdownMenuItem>
-                    ) : null}
-                    {gates.canEditDeliveryFee ? (
-                      <DropdownMenuItem onClick={openDeliveryFeeDialog}>
-                        <HugeiconsIcon icon={Money03Icon} className="size-4" />
-                        Set Delivery Fee
-                      </DropdownMenuItem>
-                    ) : null}
-                    {gates.canOpenComplaint ? (
-                      <DropdownMenuItem onClick={openComplaintDialog}>
-                        <HugeiconsIcon
-                          icon={AlertCircleIcon}
-                          className="size-4"
-                        />
-                        Open Complaint
-                      </DropdownMenuItem>
-                    ) : null}
-                    {gates.canRefundWholeOrder ? (
-                      <DropdownMenuItem
-                        onClick={openRefundOrderDialog}
-                        variant="destructive"
-                      >
-                        <HugeiconsIcon
-                          icon={ReturnRequestIcon}
-                          className="size-4"
-                        />
-                        Refund
-                      </DropdownMenuItem>
-                    ) : null}
-                    {gates.canCancelOrder ? (
-                      <DropdownMenuItem
-                        onClick={openCancelOrderDialog}
-                        variant="destructive"
-                      >
-                        <HugeiconsIcon
-                          icon={CancelCircleIcon}
-                          className="size-4"
-                        />
-                        Cancel Order
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-            </div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h1 className={CODE_HEADING}>
+              <CopyValue label="order code" value={detail.code} />
+            </h1>
+            <OrderBadges order={detail} />
+            {detail.notified && <NotifiedLabel />}
           </div>
-          <p className={META_LINE}>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {renderNotifyButton("hidden sm:inline-flex")}
+            {renderPickupButton("hidden sm:inline-flex")}
+            <Button
+              icon={<HugeiconsIcon icon={PrinterIcon} className="size-4" />}
+              loading={printReceiptMutation.isPending}
+              onClick={() => printReceiptMutation.mutate()}
+              type="button"
+              variant="outline"
+            >
+              Print
+            </Button>
+            {hasMenu ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      aria-label="More actions"
+                      icon={
+                        <HugeiconsIcon
+                          icon={MoreVerticalIcon}
+                          className="size-4"
+                        />
+                      }
+                      size="icon"
+                      variant="outline"
+                    />
+                  }
+                />
+                <DropdownMenuContent
+                  align="end"
+                  className="w-auto min-w-48 whitespace-nowrap"
+                >
+                  {trackingUrl ? (
+                    <DropdownMenuItem onClick={handleCopyTrackingLink}>
+                      <HugeiconsIcon icon={CopyLinkIcon} className="size-4" />
+                      Copy Tracking Link
+                    </DropdownMenuItem>
+                  ) : null}
+                  {gates.canManageCourier ? (
+                    <DropdownMenuItem onClick={openCourierDialog}>
+                      <HugeiconsIcon
+                        icon={DeliveryTruck01Icon}
+                        className="size-4"
+                      />
+                      Set Courier
+                    </DropdownMenuItem>
+                  ) : null}
+                  {gates.canEditDeliveryFee ? (
+                    <DropdownMenuItem onClick={openDeliveryFeeDialog}>
+                      <HugeiconsIcon icon={Money03Icon} className="size-4" />
+                      Set Delivery Fee
+                    </DropdownMenuItem>
+                  ) : null}
+                  {gates.canOpenComplaint ? (
+                    <DropdownMenuItem onClick={openComplaintDialog}>
+                      <HugeiconsIcon
+                        icon={AlertCircleIcon}
+                        className="size-4"
+                      />
+                      Open Complaint
+                    </DropdownMenuItem>
+                  ) : null}
+                  {gates.canRefundWholeOrder ? (
+                    <DropdownMenuItem
+                      onClick={openRefundOrderDialog}
+                      variant="destructive"
+                    >
+                      <HugeiconsIcon
+                        icon={ReturnRequestIcon}
+                        className="size-4"
+                      />
+                      Refund
+                    </DropdownMenuItem>
+                  ) : null}
+                  {gates.canCancelOrder ? (
+                    <DropdownMenuItem
+                      onClick={openCancelOrderDialog}
+                      variant="destructive"
+                    >
+                      <HugeiconsIcon
+                        icon={CancelCircleIcon}
+                        className="size-4"
+                      />
+                      Cancel Order
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </div>
+        </div>
+
+        <dl className={ORDER_FACTS}>
+          <Fact label="Customer">
             <CustomerLink
+              className="font-medium"
               customerId={detail.customer.id}
               name={detail.customer.name}
             />
-            {` · ${meta}`}
-          </p>
-        </div>
+            <PhoneLink phoneNumber={detail.customer.phone_number} />
+          </Fact>
+          <Fact label="Created by">
+            <span className="font-medium">{detail.createdBy.name}</span>
+            <FactDetail>{formatListDate(detail.created_at)}</FactDetail>
+          </Fact>
+          <Fact className={ORDER_FACT_WIDE} label="Store">
+            <span className="font-medium">{detail.store?.name ?? "—"}</span>
+            {detail.collectedBy && (
+              <FactDetail>Courier: {detail.collectedBy.name}</FactDetail>
+            )}
+          </Fact>
+        </dl>
 
         {canNotify || collectableCount > 0 ? (
           <div className="flex gap-2 sm:hidden">
@@ -358,24 +368,14 @@ export const OrderIdentityStrip = ({
           </div>
         ) : null}
 
-        {showsPickupProgress(detail.items) ? (
+        {hasItemsToHandOver && showsPickupProgress(detail.items) ? (
           <div className="grid gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body compact:text-subhead">
-              <span className="tabular-nums">
-                Picked up {fulfillment.picked_up_count}/{totalCount}
-              </span>
-              {fulfillment.remaining_count > 0 ? (
-                <span className="text-muted-foreground tabular-nums">
-                  {fulfillment.remaining_count} remaining
-                </span>
-              ) : null}
-            </div>
+            <p className="text-body tabular-nums compact:text-subhead">
+              Picked up {fulfillment.picked_up_count}/{totalCount}
+            </p>
             <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-soft-bar-track">
               <div
-                className={cn(
-                  "h-full rounded-full transition-[width] duration-300",
-                  progressWidth === 100 ? "bg-success" : "bg-primary"
-                )}
+                className="h-full rounded-full bg-primary transition-[width] duration-300"
                 style={{ width: `${progressWidth}%` }}
               />
             </div>
@@ -392,14 +392,13 @@ export const OrderIdentityStrip = ({
         ) : null}
 
         {detail.notes?.trim() ? (
-          <div className="rounded-md border bg-muted/30 p-3">
-            <p className="text-footnote font-medium text-muted-foreground">
-              Notes
-            </p>
-            <p className="mt-1 text-body leading-relaxed compact:text-subhead">
-              {detail.notes}
-            </p>
-          </div>
+          <dl>
+            <Fact label="Notes">
+              <span className="wrap-break-word whitespace-pre-wrap">
+                {detail.notes.trim()}
+              </span>
+            </Fact>
+          </dl>
         ) : null}
       </CardContent>
     </Card>

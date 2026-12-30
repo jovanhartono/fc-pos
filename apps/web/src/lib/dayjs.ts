@@ -42,4 +42,12 @@ export const formatClock = (value: Date | string) =>
 export const formatDay = (value: Date | string) =>
   dayjs(value).tz(JAKARTA_TZ).format("D MMM");
 
+// For a phone card with no room for the time; an old record still shows its year.
+export const formatListDay = (value: Date | string) => {
+  const date = dayjs(value).tz(JAKARTA_TZ);
+  return date.format(
+    date.year() === dayjs().tz(JAKARTA_TZ).year() ? "D MMM" : "D MMM YYYY"
+  );
+};
+
 export { default } from "dayjs";

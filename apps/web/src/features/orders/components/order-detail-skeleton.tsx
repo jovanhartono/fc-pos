@@ -1,3 +1,4 @@
+import { Fact, FactDetail } from "@/components/fact";
 import { TextSkeleton } from "@/components/text-skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -13,8 +14,9 @@ import {
   LINE_HANDLER,
   LINE_NAME,
   LINE_PRICE,
-  META_LINE,
   MONEY_LIST,
+  ORDER_FACT_WIDE,
+  ORDER_FACTS,
   PAID_LIST,
   PAID_ROW,
   SERVICE_LIST,
@@ -34,27 +36,33 @@ import { cn } from "@/lib/utils";
 const OrderIdentityStripSkeleton = () => (
   <Card className="mb-4 sm:mb-6">
     <CardContent className="grid gap-4">
-      <div className="grid gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className={cn(CODE_HEADING, "inline-flex items-center gap-1")}>
-              <TextSkeleton className="w-36" />
-              <span className="size-6 pointer-coarse:size-7" />
-            </h1>
-            <Skeleton className="h-5 w-16 rounded-full" />
-            <Skeleton className="h-5 w-12 rounded-full" />
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Skeleton className="h-9 w-20 pointer-coarse:h-11" />
-            <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />
-          </div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className={cn(CODE_HEADING, "inline-flex items-center gap-1")}>
+            <TextSkeleton className="w-36" />
+            <span className="size-6 pointer-coarse:size-7" />
+          </h1>
+          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-5 w-12 rounded-full" />
         </div>
-        {/* A phone wraps the customer, phone, Store and date onto two lines. */}
-        <p className={META_LINE}>
-          <TextSkeleton className="w-full sm:w-96" />
-          <TextSkeleton className="w-24 sm:hidden" />
-        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <Skeleton className="h-9 w-20 pointer-coarse:h-11" />
+          <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />
+        </div>
       </div>
+      <dl className={ORDER_FACTS}>
+        {["Customer", "Created by"].map((label) => (
+          <Fact key={label} label={label}>
+            <TextSkeleton className="w-28" />
+            <FactDetail>
+              <TextSkeleton className="w-24" />
+            </FactDetail>
+          </Fact>
+        ))}
+        <Fact className={ORDER_FACT_WIDE} label="Store">
+          <TextSkeleton className="w-40" />
+        </Fact>
+      </dl>
     </CardContent>
   </Card>
 );

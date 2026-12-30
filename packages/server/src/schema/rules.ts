@@ -11,6 +11,11 @@ export {
   isWaitingQcOnly,
 } from "@/schema/order-status";
 export type { DerivedItemStatus } from "@/schema/order-status";
+export {
+  ORIGINAL_REFUNDED_NOTE,
+  PICKUP_DESK_NOTE,
+  QUEUE_START_NOTE,
+} from "@/schema/status-note";
 export { QUEUE_CATEGORY_MODES } from "@/schema/queue";
 export { OTHER_CATEGORY_ID } from "@/schema/category-mix";
 export {

@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 
 export const CODE_HEADING =
   "break-all font-medium text-title-3 tracking-tight tabular-nums sm:text-title-2 compact:text-title-3";
-export const META_LINE = "text-muted-foreground text-body compact:text-subhead";
+// Three across on the full page. On a phone and in the sheet the Store, the one
+// long name, takes the second row to itself.
+export const ORDER_FACTS =
+  "grid grid-cols-2 gap-x-6 gap-y-4 @2xl/order:grid-cols-3";
+export const ORDER_FACT_WIDE = "col-span-2 @2xl/order:col-span-1";
 
 export const ITEM_NAME =
   "text-pretty wrap-break-word font-medium text-headline leading-5 compact:text-body";

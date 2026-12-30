@@ -7,6 +7,7 @@ import { DataTable } from "@/components/data-table";
 import type { DataTableColumnDef } from "@/components/data-table-features";
 import { DebouncedSearchInput } from "@/components/debounced-search-input";
 import { ListPanel } from "@/components/list-panel";
+import { RowChevron, RowLabel } from "@/components/message-row";
 import { PageHeader } from "@/components/page-header";
 import { TablePagination } from "@/components/table-pagination";
 import { Badge } from "@/components/ui/badge";
@@ -15,17 +16,9 @@ import type {
   ComplaintListItem,
   FetchComplaintsQuery,
 } from "@/features/complaints/api";
-import {
-  formatComplaintItem,
-  getComplaintOutcome,
-} from "@/features/complaints/lib/format";
-import { CustomerLink } from "@/features/customers/components/customer-link";
-import { OrderListRow } from "@/features/orders/components/order-list-row";
-import { formatListDate } from "@/lib/dayjs";
-import {
-  getRowItemDetails,
-  getShortItemTag,
-} from "@/lib/order-service-item-details";
+import { getComplaintOutcome } from "@/features/complaints/lib/format";
+import { formatListDate, formatListDay } from "@/lib/dayjs";
+import { getItemName, getShortItemTag } from "@/lib/order-service-item-details";
 import {
   DEFAULT_PAGE_SIZE,
   pageSizeChange,
@@ -67,43 +60,57 @@ const columns: DataTableColumnDef<ComplaintListItem>[] = [
   {
     id: "complaint",
     header: "Complaint",
-    meta: { width: { percent: 34, minRem: 10 } },
+    meta: { width: { percent: 37, minRem: 12 } },
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5">
         <Link
           to="/complaints/$complaintId"
           params={{ complaintId: String(row.original.id) }}
-          className="font-medium tabular-nums"
+          className="font-medium"
         >
-          {row.original.order_code}
+          {getItemName(row.original)}
         </Link>
-        <span className="text-subhead">
-          {formatComplaintItem(row.original)}
+        <span className="text-subhead text-muted-foreground">
+          {row.original.service_name ?? "—"}
         </span>
-        <span className="text-subhead">{row.original.service_name ?? "—"}</span>
+        <span className="text-subhead text-pretty">{row.original.reason}</span>
       </div>
     ),
   },
   {
-    accessorKey: "customer_name",
-    header: "Customer",
-    meta: { kind: "name", width: { percent: 22, minRem: 8.5 } },
-    cell: ({ row }) => (
-      <CustomerLink
-        customerId={row.original.customer_id}
-        name={row.original.customer_name}
-      />
-    ),
+    accessorKey: "handler_name",
+    header: "Cleaned by",
+    meta: { width: { percent: 17, minRem: 8 } },
+    cell: ({ row }) => row.original.handler_name ?? "—",
   },
   {
-    accessorKey: "store_name",
-    header: "Store",
-    meta: { width: { percent: 18, minRem: 8 } },
+    id: "order",
+    header: "Order",
+    meta: { width: { percent: 21, minRem: 10 } },
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-0.5">
+        <span className="tabular-nums">
+          <Link
+            to="/orders/$orderId"
+            params={{ orderId: String(row.original.order_id) }}
+            className="text-link"
+          >
+            {row.original.order_code}
+          </Link>{" "}
+          <span className="text-subhead text-muted-foreground">
+            {getShortItemTag(row.original)}
+          </span>
+        </span>
+        <span className="text-subhead text-muted-foreground">
+          {row.original.customer_name}
+        </span>
+      </div>
+    ),
   },
   {
     id: "outcome",
     header: "Outcome",
-    meta: { width: { percent: 13, minRem: 6 } },
+    meta: { width: { percent: 12, minRem: 6 } },
     cell: ({ row }) => <ComplaintOutcomeBadge complaint={row.original} />,
   },
   {
@@ -117,6 +124,45 @@ const columns: DataTableColumnDef<ComplaintListItem>[] = [
     ),
   },
 ];
+
+interface ComplaintCardProps {
+  complaint: ComplaintListItem;
+}
+
+const ComplaintCard = ({ complaint }: ComplaintCardProps) => (
+  <Link
+    className="flex items-center gap-2 px-4 py-3 text-subhead focus-ring-inset transition-colors hover:bg-muted/50 focus-visible:bg-muted"
+    params={{ complaintId: String(complaint.id) }}
+    to="/complaints/$complaintId"
+  >
+    <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1">
+      <span className="text-body font-medium wrap-break-word">
+        {getItemName(complaint)}
+      </span>
+      <span className="justify-self-end">
+        <ComplaintOutcomeBadge complaint={complaint} />
+      </span>
+      <span className="wrap-break-word text-muted-foreground tabular-nums">
+        {complaint.order_code} · {complaint.customer_name}
+      </span>
+      <span className="text-right text-muted-foreground tabular-nums">
+        {formatListDay(complaint.created_at)}
+      </span>
+      <span className="col-span-2 text-muted-foreground">
+        {complaint.service_name ?? "—"}
+      </span>
+      {complaint.handler_name !== null && (
+        <span className="col-span-2 text-muted-foreground">
+          <RowLabel label="Cleaned by">{complaint.handler_name}</RowLabel>
+        </span>
+      )}
+      <span className="col-span-2 text-pretty wrap-break-word">
+        {complaint.reason}
+      </span>
+    </span>
+    <RowChevron />
+  </Link>
+);
 
 const ComplaintsPage = () => {
   const navigate = useNavigate({ from: Route.fullPath });
@@ -171,25 +217,7 @@ const ComplaintsPage = () => {
             search: search.search,
             onClear: () => handleSearchChange(""),
           }}
-          renderCard={(complaint) => (
-            <OrderListRow
-              className="items-start rounded-none"
-              hasCaret={false}
-              details={[complaint.order_code, getShortItemTag(complaint)]}
-              note={getRowItemDetails(complaint)}
-              end={
-                <div className="grid justify-items-end gap-1">
-                  <span className="text-subhead whitespace-nowrap tabular-nums">
-                    {formatListDate(complaint.created_at)}
-                  </span>
-                  <ComplaintOutcomeBadge complaint={complaint} />
-                </div>
-              }
-              params={{ complaintId: String(complaint.id) }}
-              title={complaint.customer_name}
-              to="/complaints/$complaintId"
-            />
-          )}
+          renderCard={(complaint) => <ComplaintCard complaint={complaint} />}
           footer={
             <TablePagination
               meta={complaintsQuery.data?.meta}

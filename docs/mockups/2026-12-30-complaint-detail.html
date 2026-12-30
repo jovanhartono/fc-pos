@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Complaint Detail, Three Tops</title>
+    <style>
+      @font-face {
+        font-family: "Inter Variable";
+        font-weight: 100 900;
+        src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+          format("woff2-variations");
+      }
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --card: #fff;
+        --fg: #1c1c1e;
+        --grey: #6e6e73;
+        --line: #e5e5ea;
+        --photo: #f2f2f7;
+        --fill: rgb(118 118 128 / 0.12);
+        --blue: #007aff;
+        --link: #06c;
+        --red: #ff3b30;
+        --dot: #c7c7cc;
+        --good: rgb(52 199 89 / 0.14);
+        --good-fg: #248a3d;
+        --warn: rgb(255 149 0 / 0.16);
+        --warn-fg: #c93400;
+        --bad: rgb(255 59 48 / 0.12);
+        --bad-fg: #d70015;
+        --info: rgb(0 122 255 / 0.12);
+        --info-fg: #0062cc;
+        --radius: 14px;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #000;
+        --card: #1c1c1e;
+        --fg: #fff;
+        --grey: #98989f;
+        --line: #38383a;
+        --photo: #2c2c2e;
+        --fill: rgb(118 118 128 / 0.24);
+        --blue: #0a84ff;
+        --link: #2997ff;
+        --red: #ff453a;
+        --dot: #636366;
+        --good: rgb(48 209 88 / 0.18);
+        --good-fg: #30d158;
+        --warn: rgb(255 159 10 / 0.18);
+        --warn-fg: #ff9f0a;
+        --bad: rgb(255 69 58 / 0.18);
+        --bad-fg: #ff6961;
+        --info: rgb(10 132 255 / 0.18);
+        --info-fg: #409cff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          14px/20px "Inter Variable",
+          -apple-system,
+          sans-serif;
+        letter-spacing: -0.006em;
+      }
+      h1,
+      h2,
+      p,
+      dl,
+      dd,
+      ol,
+      blockquote {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      button,
+      summary {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      a {
+        color: var(--link);
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      /* Mockup page */
+      .tools {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 8px 20px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .seg {
+        display: inline-flex;
+        padding: 2px;
+        border-radius: 9px;
+        background: var(--fill);
+      }
+      .seg button {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--blue);
+        color: #fff;
+      }
+      .about {
+        max-width: 1024px;
+        margin: 20px auto 12px;
+        padding: 0 20px;
+        color: var(--grey);
+      }
+      .about strong {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .frame {
+        max-width: 1024px;
+        margin: 0 auto 80px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        container-type: inline-size;
+      }
+      [data-width="phone"] .frame {
+        width: 390px;
+        max-width: 100%;
+        padding: 12px;
+      }
+
+      /* App parts */
+      .g {
+        color: var(--grey);
+      }
+      .m {
+        font-weight: 500;
+      }
+      .s {
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .keep {
+        white-space: nowrap;
+      }
+      .title {
+        font-size: 26px;
+        line-height: 36px;
+        font-weight: 700;
+        letter-spacing: -0.021em;
+      }
+      .quote {
+        font-size: 17px;
+        line-height: 23px;
+        letter-spacing: -0.017em;
+        text-wrap: pretty;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .good {
+        background: var(--good);
+        color: var(--good-fg);
+      }
+      .warn {
+        background: var(--warn);
+        color: var(--warn-fg);
+      }
+      .bad {
+        background: var(--bad);
+        color: var(--bad-fg);
+      }
+      .info {
+        background: var(--info);
+        color: var(--info-fg);
+      }
+      .btn {
+        flex: none;
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+      .photos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .photo {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 80px;
+        aspect-ratio: 1;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: var(--photo);
+        color: var(--grey);
+      }
+      .photo svg {
+        width: 64%;
+      }
+      .photo.faded svg {
+        opacity: 0.45;
+      }
+
+      /* Timeline */
+      .tl li {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        padding: 0 0 14px 22px;
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .tl li:last-child {
+        padding-bottom: 0;
+      }
+      .tl li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 5px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dot);
+      }
+      .tl li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 5.5px;
+        top: 17px;
+        bottom: -1px;
+        width: 1px;
+        background: var(--line);
+      }
+      .tl li.r::before {
+        background: var(--red);
+      }
+      .tl li.now::before {
+        background: var(--blue);
+      }
+      .tl .n {
+        text-align: right;
+      }
+      .tl .note {
+        grid-column: 1 / -1;
+      }
+
+      /* Tops */
+      .top {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .bar {
+        min-height: 36px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .lines {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 24px;
+        padding: 16px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      .facts dt {
+        margin-bottom: 2px;
+        color: var(--grey);
+        font-size: 12px;
+        line-height: 16px;
+      }
+      .facts > :first-child {
+        grid-column: 1 / -1;
+      }
+      @container (min-width: 760px) {
+        .facts {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .facts > :first-child {
+          grid-column: auto;
+        }
+      }
+
+      /* One row per attempt; every row opens on its own */
+      .list > * + * {
+        border-top: 1px solid var(--line);
+      }
+      .list summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        list-style: none;
+      }
+      .list summary::-webkit-details-marker {
+        display: none;
+      }
+      .list summary > .lines {
+        flex: 1;
+      }
+      .list summary .s {
+        align-items: flex-start;
+      }
+      .chev {
+        flex: none;
+        color: var(--dot);
+        font-size: 18px;
+        line-height: 1;
+      }
+      .list details[open] .chev {
+        rotate: 90deg;
+      }
+      .body {
+        display: grid;
+        gap: 16px;
+        padding: 4px 16px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="tools" aria-label="Mockup controls" id="tools"></nav>
+    <p class="about" id="about"></p>
+    <main class="frame" id="frame"></main>
+
+    <script>
+      const CONTROLS = {
+        top: [
+          ["quote", "1 · Quote First"],
+          ["item", "2 · Item First"],
+          ["facts", "3 · Labelled"],
+        ],
+        state: [
+          ["pending", "Pending"],
+          ["rework", "Reworks"],
+          ["refunded", "Refunded"],
+        ],
+        width: [
+          ["laptop", "Laptop"],
+          ["phone", "Phone"],
+        ],
+        theme: [
+          ["light", "Light"],
+          ["dark", "Dark"],
+        ],
+      };
+      const ABOUT = {
+        quote:
+          "<strong>1 · Quote First.</strong> What the customer said, then the Item, Order and Customer in two plain lines. The shortest top.",
+        item: "<strong>2 · Item First.</strong> The photo and the Item lead, with the Order and Customer beside it. The quote sits right above the attempts.",
+        facts:
+          "<strong>3 · Labelled.</strong> The quote, then one row of labelled facts. The easiest to scan, and the tallest on a phone.",
+      };
+      const ui = {
+        top: "item",
+        state: "rework",
+        width: "laptop",
+        theme: "light",
+        ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))),
+      };
+
+      const FIRST = {
+        cleaner: "Delilah Daugherty",
+        checker: "Jermain Hamill",
+        status: ["Picked Up", "good"],
+        date: "5 Nov 14:43",
+        photos: 2,
+        steps: [
+          ["Received", "Adeline Marks", "3 Nov 09:22"],
+          ["Work Started", "Delilah Daugherty", "3 Nov 12:28"],
+          ["Sent to QC", "Delilah Daugherty", "4 Nov 14:13"],
+          ["QC Passed", "Jermain Hamill", "4 Nov 15:02"],
+          ["Picked Up", "Adeline Marks", "5 Nov 14:43"],
+        ],
+      };
+      const REWORK_1 = {
+        name: "Rework 1",
+        cleaner: "Shad Stracke",
+        checker: "Jermain Hamill",
+        status: ["Picked Up", "good"],
+        date: "12 Nov 11:00",
+        photos: 3,
+        steps: [
+          ["Rework Opened", "Adeline Marks", "6 Nov 14:50"],
+          ["Work Started", "Shad Stracke", "8 Nov 09:10"],
+          ["Sent to QC", "Shad Stracke", "8 Nov 16:40"],
+          [
+            "QC Rejected",
+            "Jermain Hamill",
+            "9 Nov 10:05",
+            "Left toe is still pale",
+            "r",
+          ],
+          ["Work Started", "Shad Stracke", "9 Nov 11:20"],
+          ["Sent to QC", "Shad Stracke", "9 Nov 15:30"],
+          ["QC Passed", "Jermain Hamill", "10 Nov 09:15"],
+          ["Picked Up", "Adeline Marks", "12 Nov 11:00"],
+        ],
+      };
+      const REWORK_2 = {
+        name: "Rework 2",
+        cleaner: "Darius Block",
+        status: ["In Progress", "info"],
+        date: "29 Dec 11:00",
+        photos: 1,
+        steps: [
+          ["Rework Opened", "Adeline Marks", "28 Dec 16:20"],
+          [
+            "Work Started",
+            "Darius Block",
+            "29 Dec 11:00",
+            "1d 4h so far",
+            "now",
+          ],
+        ],
+      };
+      const STATES = {
+        pending: { badge: ["Pending", "warn"], rounds: [FIRST], button: "" },
+        rework: {
+          badge: ["Reworked", "good"],
+          rounds: [FIRST, REWORK_1, REWORK_2],
+          button: "disabled",
+        },
+        refunded: {
+          badge: ["Refunded", "bad"],
+          rounds: [
+            {
+              ...FIRST,
+              status: ["Refunded", "bad"],
+              date: "7 Nov 10:12",
+              steps: [
+                ...FIRST.steps,
+                [
+                  "Refunded",
+                  "Adeline Marks",
+                  "7 Nov 10:12",
+                  "Customer asked for the money back",
+                  "r",
+                ],
+              ],
+            },
+          ],
+        },
+      };
+
+      const SHOE =
+        '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 30V12c4 3 9 3 12-2l3-5 22 14c4 2 9 2 14 4 4 2 5 5 5 9H8a4 4 0 0 1-4-2Z"/><path d="M4 26h56M26 10l-4 5M32 14l-4 5M38 18l-4 5"/></svg>';
+      const photo = (isFaded) =>
+        `<button class="photo ${isFaded ? "faded" : ""}" aria-label="Open photo">${SHOE}</button>`;
+      const badge = ([label, tone]) =>
+        `<span class="badge ${tone}">${label}</span>`;
+
+      const ITEM = "New Balance · 574 · Grey · 42";
+      const SERVICE = "Deep Clean Standard";
+      const ORDER =
+        '<span class="keep n"><a class="m" href="#">#KMG/03112026/3</a><span class="g"> · I001</span></span>';
+      const CUSTOMER = '<a class="m keep" href="#">Rosemarie O’Hara</a>';
+      const OPENED = "Opened 6 Nov 14:43 by Adeline Marks";
+      const QUOTE =
+        '<blockquote class="quote">“Colour faded on the upper, worse on the left shoe”</blockquote>';
+
+      const bar = (state) => `
+        <div class="row between bar">
+          <h1 class="title">Complaint #14</h1>
+          ${state.button === undefined ? "" : `<button class="btn" ${state.button}>Start Rework</button>`}
+        </div>`;
+
+      const opened = (state) =>
+        `<p class="row s">${badge(state.badge)}<span class="g n">${OPENED}</span></p>`;
+
+      const TOPS = {
+        quote: (state) => `
+          ${QUOTE}
+          <div class="lines">
+            <p class="m">${ITEM}</p>
+            <p>${ORDER}<span class="g"> · </span>${CUSTOMER}</p>
+          </div>
+          ${opened(state)}`,
+        item: (state) => `
+          <div class="item">
+            ${photo(true)}
+            <div class="lines">
+              <h2 class="m" style="font-size: 15px">${ITEM}</h2>
+              <p>${ORDER}</p>
+              <p>${CUSTOMER}</p>
+            </div>
+          </div>
+          ${QUOTE}
+          ${opened(state)}`,
+        facts: (state) => `
+          ${QUOTE}
+          ${opened(state)}
+          <dl class="facts">
+            <div><dt>Item</dt><dd class="m">${ITEM}</dd></div>
+            <div><dt>Order</dt><dd>${ORDER}</dd></div>
+            <div><dt>Customer</dt><dd>${CUSTOMER}</dd></div>          </dl>`,
+      };
+
+      const steps = (round) =>
+        `<ol class="tl">${round.steps
+          .map(
+            ([label, who, at, note, tone]) =>
+              `<li class="${tone ?? ""}"><span class="m">${label}</span><span class="g n">${at}</span><span class="g">${who}</span>${tone === "now" ? `<span class="g n">${note}</span>` : ""}${note && tone !== "now" ? `<span class="note">${note}</span>` : ""}</li>`
+          )
+          .join("")}</ol>`;
+      const list = (state) =>
+        `<section class="card list">${state.rounds
+          .map(
+            (round, index) => `
+          <details ${index === state.rounds.length - 1 ? "open" : ""}>
+            <summary>
+              <span class="lines">
+                <span class="row between"><span class="m">${round.name ?? SERVICE}</span>${badge(round.status)}</span>
+                <span class="row between s"><span>${round.cleaner}<span class="g">${round.checker ? ` · passed by ${round.checker}` : ""}</span></span><span class="g n keep">${round.date}</span></span>
+              </span>
+              <span class="chev" aria-hidden="true">›</span>
+            </summary>
+            <div class="body">
+              <div class="photos">${Array.from({ length: round.photos }, (_, i) => photo(i === 0)).join("")}</div>
+              ${steps(round)}
+            </div>
+          </details>`
+          )
+          .join("")}</section>`;
+
+      const render = () => {
+        document.documentElement.dataset.theme = ui.theme;
+        document.body.dataset.width = ui.width;
+        document.querySelector("#tools").innerHTML = Object.entries(CONTROLS)
+          .map(
+            ([key, options]) =>
+              `<div class="seg" role="group" aria-label="${key}">${options
+                .map(
+                  ([value, label]) =>
+                    `<button data-key="${key}" data-value="${value}" aria-pressed="${ui[key] === value}">${label}</button>`
+                )
+                .join("")}</div>`
+          )
+          .join("");
+        document.querySelector("#about").innerHTML = ABOUT[ui.top];
+        const state = STATES[ui.state];
+        document.querySelector("#frame").innerHTML =
+          `<header class="top">${bar(state)}${TOPS[ui.top](state)}</header>${list(state)}`;
+      };
+
+      document.addEventListener("click", (event) => {
+        if (event.target.closest('a[href="#"]')) {
+          event.preventDefault();
+        }
+        const button = event.target.closest("button[data-key]");
+        if (!button) {
+          return;
+        }
+        const { key, value } = button.dataset;
+        ui[key] = value;
+        history.replaceState(null, "", `#${new URLSearchParams(ui)}`);
+        render();
+        document
+          .querySelector(`[data-key="${key}"][data-value="${value}"]`)
+          .focus();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
