@@ -90,11 +90,7 @@ const lineComplaintRelations = {
       openedBy: { columns: userRefColumns },
       orderService: {
         columns: { id: true },
-        with: {
-          service: { columns: { id: true, name: true } },
-          handler: { columns: userRefColumns },
-          pickupEvent: { columns: { picked_up_at: true } },
-        },
+        with: { handler: { columns: userRefColumns } },
       },
       reworkLines: { columns: { id: true }, orderBy: { id: "asc" }, limit: 1 },
     },
@@ -174,7 +170,7 @@ interface LineWithComplaints {
 
 // Rounds from before queuing was logged: the first takes its Complaint's date, a
 // later one stays blank rather than guess.
-const reworkOpening = (
+export const reworkOpening = (
   log: OpeningLog | undefined,
   complaint: ComplaintOpening,
   isFirstRound: boolean
@@ -252,6 +248,9 @@ export const findOrderDetail = (id: number) =>
         orderBy: { id: "asc" },
       },
       collectedBy: {
+        columns: userRefColumns,
+      },
+      createdBy: {
         columns: userRefColumns,
       },
       customer: true,
@@ -446,6 +445,7 @@ export const findOrderServiceDetail = (orderId: number, serviceId: number) =>
           status: true,
         },
         with: {
+          createdBy: { columns: userRefColumns },
           store: { columns: { id: true, code: true } },
           customer: { columns: { id: true, name: true, phone_number: true } },
           ...pickupNoticesRelation,

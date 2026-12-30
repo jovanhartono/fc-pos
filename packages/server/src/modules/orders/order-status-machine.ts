@@ -22,6 +22,7 @@ import type {
   ItemStatusLine,
   OrderServiceStatus,
 } from "@/schema/order-status";
+import { ORIGINAL_REFUNDED_NOTE } from "@/schema/status-note";
 
 type CancelReason = (typeof cancelReasonEnum.enumValues)[number];
 
@@ -45,7 +46,6 @@ export interface OrderFulfillmentSummary {
   is_ready_for_pickup: boolean;
   picked_up_count: number;
   ready_for_pickup_count: number;
-  remaining_count: number;
   terminal_count: number;
   total_count: number;
 }
@@ -77,7 +77,6 @@ export const summarizeOrderFulfillment = (
     is_ready_for_pickup: active_count > 0 && in_workshop_count === 0,
     picked_up_count,
     ready_for_pickup_count,
-    remaining_count: total_count - picked_up_count,
     terminal_count,
     total_count,
   };
@@ -735,7 +734,7 @@ export const applyRefundTransition = async (
 
   await stopLiveReworks(executor, {
     by,
-    note: "Original line refunded",
+    note: ORIGINAL_REFUNDED_NOTE,
     originalIds: stopped
       .filter((service) => !wentHome(service))
       .map((service) => service.id),
@@ -743,7 +742,7 @@ export const applyRefundTransition = async (
   });
   await stopLiveReworks(executor, {
     by,
-    note: "Original line refunded",
+    note: ORIGINAL_REFUNDED_NOTE,
     originalIds: stopped.filter(wentHome).map((service) => service.id),
     to: "ready_for_pickup",
   });

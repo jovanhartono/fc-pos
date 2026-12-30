@@ -10,10 +10,8 @@ import { OrderServicePriceForm } from "@/features/orders/components/order-servic
 import { ReworkOriginCallout } from "@/features/orders/components/rework-origin-callout";
 import { ServiceStatusUpdateButton } from "@/features/orders/components/service-status-update-button";
 import { StatusTimeline } from "@/features/orders/components/status-timeline";
-import { getFirstPickupAt } from "@/features/orders/lib/line-timeline";
 import { findOrderLine } from "@/features/orders/lib/order-lines";
 import { orderServiceActions } from "@/features/orders/lib/order-service-actions";
-import { useLeaveSheetLink } from "@/hooks/use-leave-sheet-link";
 import { formatOrderServiceItemDetails } from "@/lib/order-service-item-details";
 import {
   formatCancelReason,
@@ -29,7 +27,6 @@ interface ServicePriceSectionProps {
   price: string | null;
   status: string;
   isOrderPaid: boolean;
-  isRework: boolean;
 }
 
 // ADR-0018.
@@ -39,7 +36,6 @@ const ServicePriceSection = ({
   price,
   status,
   isOrderPaid,
-  isRework,
 }: ServicePriceSectionProps) => {
   const [isCorrecting, setIsCorrecting] = useState(false);
 
@@ -56,7 +52,7 @@ const ServicePriceSection = ({
             {price === null ? "Not set" : formatMoney(price)}
           </p>
         </div>
-        {price !== null && !(isOrderPaid || isRework || isCorrecting) && (
+        {price !== null && !(isOrderPaid || isCorrecting) && (
           <Button
             onClick={() => setIsCorrecting(true)}
             size="sm"
@@ -101,14 +97,13 @@ export const OrderServiceDetail = ({
   orderId,
   serviceId,
 }: OrderServiceDetailProps) => {
-  const leaveSheet = useLeaveSheetLink();
-
   // Read the service live from the cached order so status changes made in this
   // sheet reflect immediately instead of pinning a frozen prop from open time.
   const detailQuery = useQuery(ordersQueries.detail(orderId));
-  const service = findOrderLine(detailQuery.data, serviceId);
+  const order = detailQuery.data;
+  const service = findOrderLine(order, serviceId);
 
-  if (!service) {
+  if (!(order && service)) {
     return (
       <p className="text-body text-muted-foreground">
         This item is no longer part of the order.
@@ -118,32 +113,26 @@ export const OrderServiceDetail = ({
 
   const actions = orderServiceActions(service);
 
-  const isOrderPaid = detailQuery.data?.payment_status === "paid";
   // While true, this line holds the whole Order's payment (ADR-0018).
   const isUnpriced = isUnpricedLine(service);
+  // Every Rework is free and Priority, so neither is worth a line.
+  const isRework = service.reworkOf !== null;
 
   return (
     <div className="grid gap-5 text-body">
       <div className="flex flex-wrap items-center gap-2">
         {isUnpriced ? <Badge variant="warning">Unpriced</Badge> : null}
-        {service.is_priority ? (
+        {service.is_priority && !isRework ? (
           <Badge variant="priority">Priority</Badge>
         ) : null}
         <Badge variant={getOrderServiceStatusBadgeVariant(service.status)}>
           {formatOrderServiceStatus(service.status)}
         </Badge>
-        {service.reworkOf !== null && <Badge variant="info">Rework</Badge>}
+        {isRework && <Badge variant="info">Rework</Badge>}
       </div>
 
       {service.reworkOf !== null && (
-        <ReworkOriginCallout
-          firstPickupAt={getFirstPickupAt(
-            service.reworkOf,
-            service.rework_opened_at
-          )}
-          onNavigate={leaveSheet}
-          reworkOf={service.reworkOf}
-        />
+        <ReworkOriginCallout reworkOf={service.reworkOf} />
       )}
 
       {actions.start || actions.moves.length > 0 ? (
@@ -188,14 +177,15 @@ export const OrderServiceDetail = ({
         </div>
       </dl>
 
-      <ServicePriceSection
-        isOrderPaid={isOrderPaid}
-        isRework={service.reworkOf !== null}
-        orderId={orderId}
-        price={service.price}
-        serviceId={service.id}
-        status={service.status}
-      />
+      {!isRework && (
+        <ServicePriceSection
+          isOrderPaid={order.payment_status === "paid"}
+          orderId={orderId}
+          price={service.price}
+          serviceId={service.id}
+          status={service.status}
+        />
+      )}
 
       {service.status === "cancelled" && service.cancel_reason ? (
         <OrderReasonCallout
@@ -222,7 +212,7 @@ export const OrderServiceDetail = ({
         </OrderReasonCallout>
       ) : null}
 
-      <StatusTimeline defaultOpen line={service} />
+      <StatusTimeline isReasonShown line={service} order={order} />
     </div>
   );
 };

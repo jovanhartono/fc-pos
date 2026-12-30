@@ -14,6 +14,8 @@ import { toast } from "sonner";
 
 import { CopyValue } from "@/components/copy-value";
 import { EmptyState } from "@/components/empty-state";
+import { Fact, FactDetail } from "@/components/fact";
+import { PhoneLink } from "@/components/phone-link";
 import { SectionTitle } from "@/components/section";
 import { TextSkeleton } from "@/components/text-skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -35,8 +37,6 @@ import { ReworkOriginCallout } from "@/features/orders/components/rework-origin-
 import { StatusTimeline } from "@/features/orders/components/status-timeline";
 import { useNotifyCustomer } from "@/features/orders/hooks/use-notify-customer";
 import { useUpdateServiceStatusMutation } from "@/features/orders/hooks/use-order-mutations";
-import { formatOrderDateTime } from "@/features/orders/lib/format";
-import { getFirstPickupAt } from "@/features/orders/lib/line-timeline";
 import { orderServiceActions } from "@/features/orders/lib/order-service-actions";
 import { formatNoticeTime } from "@/features/orders/lib/pickup-notice";
 import { getOrderServiceItemDescriptors } from "@/lib/order-service-item-details";
@@ -161,15 +161,9 @@ const ReadyNote = ({ order }: ReadyNoteProps) => {
   );
 };
 
-const SKELETON_FIELDS = [
-  "Order",
-  "Store",
-  "Customer",
-  "Phone",
-  "Items ready",
-  "Received",
-];
+const FACTS_CLASS = "grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-5";
 
+// The note box and Timeline differ on every line, so this stops at the Photos.
 export const QueueServiceDetailSkeleton = () => (
   <>
     <div className="mb-5">
@@ -192,14 +186,16 @@ export const QueueServiceDetailSkeleton = () => (
         </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-5">
-        {SKELETON_FIELDS.map((label) => (
-          <div key={label} className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>{label}</dt>
-            <dd className="text-body">
-              <TextSkeleton className="w-24" />
-            </dd>
-          </div>
+      <dl className={FACTS_CLASS}>
+        {["Order", "Store", "Customer", "Items ready"].map((label) => (
+          <Fact key={label} label={label}>
+            <TextSkeleton className="w-24" />
+            {label === "Customer" && (
+              <FactDetail>
+                <TextSkeleton className="w-28" />
+              </FactDetail>
+            )}
+          </Fact>
         ))}
       </dl>
 
@@ -211,12 +207,6 @@ export const QueueServiceDetailSkeleton = () => (
           <Skeleton className={TILE_CLASS} />
           <Skeleton className={TILE_CLASS} />
         </div>
-      </section>
-
-      <section className="border-t pt-5">
-        <p className="text-headline">
-          <TextSkeleton className="w-28" />
-        </p>
       </section>
     </div>
   </>
@@ -353,13 +343,7 @@ export const QueueServiceDetail = ({
         </div>
 
         {selectedService.reworkOf !== null && (
-          <ReworkOriginCallout
-            firstPickupAt={getFirstPickupAt(
-              selectedService.reworkOf,
-              selectedService.rework_opened_at
-            )}
-            reworkOf={selectedService.reworkOf}
-          />
+          <ReworkOriginCallout reworkOf={selectedService.reworkOf} />
         )}
 
         {isReady && runningRework !== undefined && (
@@ -373,71 +357,43 @@ export const QueueServiceDetail = ({
 				    workshop's part is finished, and grey read as a warning. */}
         {isReady && runningRework === undefined && <ReadyNote order={detail} />}
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-5">
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Order</dt>
-            <dd>
-              <CopyValue label="order code" value={detail.code}>
-                <Link
-                  to="/orders/$orderId"
-                  params={{ orderId: String(orderId) }}
-                  className="text-body text-link tabular-nums"
-                >
-                  {detail.code}
-                </Link>
-              </CopyValue>
-            </dd>
-          </div>
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Store</dt>
-            <dd className="text-body text-foreground">
-              {detail.store?.code ?? "-"}
-            </dd>
-          </div>
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Customer</dt>
-            <dd className="text-body text-foreground">
-              <CustomerLink
-                customerId={detail.customer.id}
-                name={detail.customer.name}
-              />
-            </dd>
-          </div>
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Phone</dt>
-            <dd className="text-body text-foreground">
-              <CopyValue
-                label="phone number"
-                value={detail.customer.phone_number}
+        <dl className={FACTS_CLASS}>
+          <Fact label="Order">
+            <CopyValue
+              className="-my-0.5 pointer-coarse:-my-1"
+              label="order code"
+              value={detail.code}
+            >
+              <Link
+                to="/orders/$orderId"
+                params={{ orderId: String(orderId) }}
+                className="text-link tabular-nums"
               >
-                <a
-                  href={`tel:${detail.customer.phone_number}`}
-                  className="text-link tabular-nums"
-                >
-                  {detail.customer.phone_number}
-                </a>
-              </CopyValue>
-            </dd>
-          </div>
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Items ready</dt>
-            <dd
+                {detail.code}
+              </Link>
+            </CopyValue>
+          </Fact>
+          <Fact label="Store">
+            <span className="font-medium">{detail.store?.code ?? "—"}</span>
+          </Fact>
+          <Fact label="Customer">
+            <CustomerLink
+              customerId={detail.customer.id}
+              name={detail.customer.name}
+            />
+            <PhoneLink phoneNumber={detail.customer.phone_number} />
+          </Fact>
+          <Fact label="Items ready">
+            <span
               className={cn(
-                "text-body tabular-nums",
-                detail.items_ready === detail.items_total
-                  ? "text-tone-good-foreground"
-                  : "text-foreground"
+                "font-medium tabular-nums",
+                detail.items_ready === detail.items_total &&
+                  "text-tone-good-foreground"
               )}
             >
               {detail.items_ready}/{detail.items_total}
-            </dd>
-          </div>
-          <div className="grid content-start gap-1">
-            <dt className={LABEL_CLASS}>Received</dt>
-            <dd className="text-body text-foreground">
-              {formatOrderDateTime(detail.created_at)}
-            </dd>
-          </div>
+            </span>
+          </Fact>
         </dl>
 
         {/* The strip pads itself for an Item card; here it sits on the page. */}
@@ -459,8 +415,7 @@ export const QueueServiceDetail = ({
           />
         </section>
 
-        <section className="grid gap-4 border-t pt-5">
-          <StatusTimeline line={selectedService} />
+        <section className="grid gap-5 border-t pt-5">
           {moves.length > 0 && (
             <Field data-invalid={isNoteMissing}>
               <FieldLabel htmlFor="queue-status-note">Status note</FieldLabel>
@@ -484,6 +439,7 @@ export const QueueServiceDetail = ({
               ) : null}
             </Field>
           )}
+          <StatusTimeline line={selectedService} order={detail} />
         </section>
       </div>
 

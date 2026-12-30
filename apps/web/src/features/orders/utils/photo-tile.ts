@@ -19,6 +19,15 @@ export const originalPhotoUrl = (tileUrl: string) =>
     ? tileUrl.slice(0, -PHOTO_THUMBNAIL_SUFFIX.length)
     : null;
 
+export const toItemPhoto = <T extends { id: number; note: string | null }>(
+  photo: T,
+  itemCode: string
+) => ({
+  ...photo,
+  alt: photo.note ?? `Photo for ${itemCode}`,
+  download: { kind: "item" as const, id: photo.id },
+});
+
 export const handleTileError = (event: SyntheticEvent<HTMLImageElement>) => {
   const original = originalPhotoUrl(event.currentTarget.src);
   if (original) {

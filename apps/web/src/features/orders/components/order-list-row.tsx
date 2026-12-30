@@ -19,8 +19,6 @@ interface OrderListRowAnchorProps extends Omit<
   // The phone Orders list needs the caret's width for the code and badges.
   hasCaret?: boolean;
   isActive?: boolean;
-  // Shown in full under the code line: workers find a Complaint by the Item's name.
-  note?: string | null;
   title: string;
 }
 
@@ -32,7 +30,6 @@ const OrderListRowAnchor = ({
   end,
   hasCaret = true,
   isActive,
-  note,
   title,
   ...anchorProps
 }: OrderListRowAnchorProps) => {
@@ -47,9 +44,6 @@ const OrderListRowAnchor = ({
       <p className="text-subhead break-words text-foreground tabular-nums">
         {details.filter(Boolean).join(" · ")}
       </p>
-      {Boolean(note) && (
-        <p className="text-subhead break-words text-foreground">{note}</p>
-      )}
     </div>
   );
   const caret = hasCaret ? (

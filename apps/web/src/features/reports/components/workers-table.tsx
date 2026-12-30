@@ -1,6 +1,8 @@
 import { ArrowRight01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
+import { Fragment } from "react";
+import type { ReactNode } from "react";
 
 import { DataTable } from "@/components/data-table";
 import type { DataTableColumnDef } from "@/components/data-table-features";
@@ -12,17 +14,22 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { PersonRow, WorkerRow } from "@/features/reports/api";
-import { Pace, PersonName } from "@/features/reports/components/person-cells";
+import {
+  FigureTile,
+  Pace,
+  PersonName,
+} from "@/features/reports/components/person-cells";
 import { StoreGroup } from "@/features/reports/components/store-group";
 import { BadCount } from "@/features/reports/components/tone-chip";
 import { useStoreCodes } from "@/features/reports/hooks/use-store-codes";
 import {
   numberFormatter,
-  paceText,
+  oneDecimalFormatter,
   pluralCount,
 } from "@/features/reports/utils/format";
 import {
   groupByStore,
+  hasRangeWork,
   isMissingClockIn,
   openShiftSince,
   sinceText,
@@ -126,41 +133,49 @@ const storeSplit = (person: PersonRow | undefined, storeCodes: StoreCodes) =>
         .join(" · ")
     : undefined;
 
-interface RowNameProps {
+const personOf = (row: TableRow) => ("stores" in row ? row : undefined);
+
+interface RowDetailProps {
   row: TableRow;
   now: number;
   storeCodes: StoreCodes;
 }
 
-// In By Worker the chips name the Stores the person clocked in at, and a
-// line of its own splits their Services by the Order's Store.
-const RowName = ({ row, now, storeCodes }: RowNameProps) => {
-  const person = "stores" in row ? row : undefined;
-  const split = storeSplit(person, storeCodes);
+// In By Worker a line of its own splits their Services by the Order's Store.
+const RowDetail = ({ row, now, storeCodes }: RowDetailProps) => {
+  const split = storeSplit(personOf(row), storeCodes);
   return (
-    <PersonName
-      avatarUrl={row.avatar_url}
-      name={row.user_name}
-      detail={
-        <>
-          <LiveLine live={row.live} now={now} />
-          {split && (
-            <span className="text-subhead text-muted-foreground tabular-nums">
-              {split}
-            </span>
-          )}
-        </>
-      }
-    >
+    <>
+      <LiveLine live={row.live} now={now} />
+      {split && (
+        <span className="text-subhead text-muted-foreground tabular-nums">
+          {split}
+        </span>
+      )}
+    </>
+  );
+};
+
+interface RowNameProps {
+  row: TableRow;
+  storeCodes: StoreCodes;
+  detail?: ReactNode;
+}
+
+// In By Worker the chips name the Stores the person clocked in at.
+const RowName = ({ row, storeCodes, detail }: RowNameProps) => {
+  const person = personOf(row);
+  return (
+    <PersonName avatarUrl={row.avatar_url} name={row.user_name} detail={detail}>
       <WorkerName name={row.user_name} role={row.role} />
       {person?.clock_in_store_ids.map((storeId) => (
-        <Badge
-          key={storeId}
-          variant="secondary"
-          className="ml-1.5 align-text-bottom font-normal"
-        >
-          {storeCodes.get(storeId) ?? "?"}
-        </Badge>
+        // A space, not a margin, so a chip that wraps starts under the name.
+        <Fragment key={storeId}>
+          {" "}
+          <Badge variant="secondary" className="align-text-bottom font-normal">
+            {storeCodes.get(storeId) ?? "?"}
+          </Badge>
+        </Fragment>
       ))}
     </PersonName>
   );
@@ -198,7 +213,13 @@ const columnsFor = <T extends TableRow>(
     header: "Worker",
     meta: { width: { percent: 40, minRem: 14 } },
     cell: ({ row }) => (
-      <RowName row={row.original} now={now} storeCodes={storeCodes} />
+      <RowName
+        detail={
+          <RowDetail now={now} row={row.original} storeCodes={storeCodes} />
+        }
+        row={row.original}
+        storeCodes={storeCodes}
+      />
     ),
   },
   {
@@ -260,6 +281,20 @@ const columnsFor = <T extends TableRow>(
   },
 ];
 
+interface TileCountProps {
+  bad: number;
+  total: number;
+}
+
+// BadCount without its chip: the tile is already a box.
+const TileCount = ({ bad, total }: TileCountProps) => (
+  <span
+    className={bad > 0 ? "text-tone-bad-foreground" : "text-muted-foreground"}
+  >
+    {total === 0 ? "—" : n(bad)}
+  </span>
+);
+
 interface WorkerCardProps<T extends TableRow> {
   row: T;
   now: number;
@@ -267,6 +302,7 @@ interface WorkerCardProps<T extends TableRow> {
   onOpen: (row: T) => void;
 }
 
+// Same shape as a Checkers phone card: the count up top, the figures in tiles.
 const WorkerCard = <T extends TableRow>({
   row,
   now,
@@ -280,29 +316,39 @@ const WorkerCard = <T extends TableRow>({
   >
     <span className="flex items-center gap-2">
       <span className="min-w-0 flex-1">
-        <RowName row={row} now={now} storeCodes={storeCodes} />
+        <RowName row={row} storeCodes={storeCodes} />
       </span>
-      <span>
-        <span className="font-medium">{n(row.services_processed)}</span>
-        <span className="ml-1 text-muted-foreground">
-          {row.services_processed === 1 ? "Service" : "Services"}
+      <span className="grid justify-items-end whitespace-nowrap">
+        <span>
+          <span className="font-medium">{n(row.services_processed)}</span>
+          <span className="ml-1 text-muted-foreground">
+            {row.services_processed === 1 ? "Service" : "Services"}
+          </span>
+        </span>
+        <span className="text-subhead text-muted-foreground">
+          {pluralCount(row.days_worked, "day")}
         </span>
       </span>
       <OpenArrow />
     </span>
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-subhead text-muted-foreground">
-      {`${paceText(row.per_day_worked)} · ${pluralCount(row.days_worked, "day")}`}
-      {row.qc_rejects > 0 && (
-        <BadCount bad={row.qc_rejects} total={row.qc_checks} prefix="QC " />
-      )}
-      {row.complaints > 0 && (
-        <BadCount
-          bad={row.complaints}
-          total={row.complaint_cohort}
-          prefix="Complaints "
-        />
-      )}
+    <span className="grid gap-0.5">
+      <RowDetail now={now} row={row} storeCodes={storeCodes} />
     </span>
+    {hasRangeWork(row) && (
+      <span className="grid grid-cols-3 gap-2">
+        <FigureTile label="Per day">
+          {row.per_day_worked === null
+            ? "—"
+            : oneDecimalFormatter.format(row.per_day_worked)}
+        </FigureTile>
+        <FigureTile label="QC rejects">
+          <TileCount bad={row.qc_rejects} total={row.qc_checks} />
+        </FigureTile>
+        <FigureTile label="Complaints">
+          <TileCount bad={row.complaints} total={row.complaint_cohort} />
+        </FigureTile>
+      </span>
+    )}
   </button>
 );
 

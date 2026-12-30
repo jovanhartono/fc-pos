@@ -25,7 +25,7 @@ export const getOrderServiceItemDetails = (
   details: ServiceItemDetails
 ): string | null => getOrderServiceItemDescriptors(details).join(" · ") || null;
 
-export const getRowItemDetails = (row: Omit<ItemNameFields, "item_code">) =>
+const getRowItemDetails = (row: Omit<ItemNameFields, "item_code">) =>
   getOrderServiceItemDetails({
     brand: row.item_brand,
     model: row.item_model,

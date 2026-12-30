@@ -10,27 +10,15 @@ import {
   STRIP_CLASS,
   TILE_CLASS,
 } from "@/features/orders/components/order-detail-parts";
-import { PhotoLightbox } from "@/features/orders/components/photo-lightbox";
+import { PhotoTiles } from "@/features/orders/components/photo-tiles";
 import { PhotoUploadDialog } from "@/features/orders/components/photo-upload-dialog";
 import { useRefreshOrder } from "@/features/orders/hooks/use-order-mutations";
 import type { OrderItem } from "@/features/orders/lib/order-lines";
-import {
-  handleTileError,
-  PHOTO_TILE_SIZE,
-  photoTileUrl,
-} from "@/features/orders/utils/photo-tile";
+import { toItemPhoto } from "@/features/orders/utils/photo-tile";
 import { itemPhotoUploader } from "@/features/orders/utils/photo-upload";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { readServerErrorMessage } from "@/lib/server-error";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/stores/auth-store";
-
-const TILE_BUTTON_CLASS =
-  "block overflow-hidden rounded-sm border border-border bg-muted transition-[border-color,box-shadow] hover:border-ring focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50";
-
-// A busy Item can carry twenty-odd photos; one row keeps every Item card the
-// same height. Four photos plus the overflow and add tiles fit a 390px card.
-const VISIBLE_TILES = { phone: 4, desktop: 5 };
 
 interface ItemPhotoStripProps {
   orderId: number;
@@ -50,10 +38,6 @@ export const ItemPhotoStrip = ({
   const user = getCurrentUser();
   const refreshOrder = useRefreshOrder();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const visibleTiles = useIsMobile(640)
-    ? VISIBLE_TILES.phone
-    : VISIBLE_TILES.desktop;
 
   const deletePhotoMutation = useMutation({
     mutationFn: (photoId: number) => deleteItemPhoto(orderId, item.id, photoId),
@@ -67,50 +51,19 @@ export const ItemPhotoStrip = ({
   });
 
   const images = item.images.map((image) => ({
-    ...image,
-    alt: image.note ?? `Photo for ${item.item_code}`,
+    ...toItemPhoto(image, item.item_code),
     canDelete: isAdmin || image.uploaded_by === user?.id,
-    download: { kind: "item" as const, id: image.id },
   }));
-  const visible = images.slice(0, visibleTiles);
-  const hiddenCount = images.length - visible.length;
 
   return (
     <div className={STRIP_CLASS}>
-      {visible.map((image, index) => (
-        <button
-          aria-label={`Open photo ${index + 1} of ${images.length}`}
-          className={cn(TILE_CLASS, TILE_BUTTON_CLASS)}
-          key={image.id}
-          onClick={() => setLightboxIndex(index)}
-          type="button"
-        >
-          <img
-            alt={image.alt}
-            className="aspect-square size-full object-cover"
-            decoding="async"
-            height={PHOTO_TILE_SIZE}
-            loading="lazy"
-            onError={handleTileError}
-            src={photoTileUrl(image.image_url)}
-            width={PHOTO_TILE_SIZE}
-          />
-        </button>
-      ))}
-      {hiddenCount > 0 ? (
-        <button
-          aria-label={`Open ${hiddenCount} more photos`}
-          className={cn(
-            TILE_CLASS,
-            TILE_BUTTON_CLASS,
-            "grid place-items-center text-body font-medium text-muted-foreground tabular-nums"
-          )}
-          onClick={() => setLightboxIndex(visibleTiles)}
-          type="button"
-        >
-          +{hiddenCount}
-        </button>
-      ) : null}
+      <PhotoTiles
+        images={images}
+        onDelete={async (photoId) => {
+          await deletePhotoMutation.mutateAsync(Number(photoId));
+        }}
+        title={`Photos for ${item.item_code}`}
+      />
       <button
         aria-label={`Add photo for ${item.item_code}`}
         className={cn(TILE_CLASS, ADD_TILE_CLASS)}
@@ -124,20 +77,6 @@ export const ItemPhotoStrip = ({
           {photoBlocker ?? "No photos yet"}
         </p>
       ) : null}
-      <PhotoLightbox
-        initialIndex={lightboxIndex ?? 0}
-        items={images}
-        onDelete={async (photoId) => {
-          await deletePhotoMutation.mutateAsync(Number(photoId));
-        }}
-        onOpenChange={(open) => {
-          if (!open) {
-            setLightboxIndex(null);
-          }
-        }}
-        open={lightboxIndex !== null}
-        title={`Photos for ${item.item_code}`}
-      />
       <PhotoUploadDialog
         badgeLabel={item.item_code}
         onOpenChange={setIsUploadOpen}

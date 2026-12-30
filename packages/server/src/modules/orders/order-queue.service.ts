@@ -44,6 +44,7 @@ import {
   WORKSHOP_SERVICE_STATUSES,
 } from "@/schema/order-status";
 import { toStoredPhonePrefix } from "@/schema/phone";
+import { QUEUE_START_NOTE } from "@/schema/status-note";
 import type { AuthUser, JWTPayload } from "@/types";
 import type { OrderService } from "@/types/entity";
 import { resolveStoreScope, unhandledStoreScope } from "@/utils/authorization";
@@ -566,7 +567,7 @@ export const startOrderServiceWork = async ({
     }
 
     await claimHandler(tx, {
-      note: "Started from queue",
+      note: QUEUE_START_NOTE,
       lockedOrderService: locked,
       user,
     });
@@ -576,7 +577,7 @@ export const startOrderServiceWork = async ({
       serviceId,
       to: "processing",
       by: user.id,
-      note: "Started from queue",
+      note: QUEUE_START_NOTE,
     });
 
     return { from };

@@ -8,6 +8,7 @@ import type {
 import { getOrderStateOrThrow } from "@/modules/orders/order-read.repository";
 import { completePickup } from "@/modules/orders/order-status-machine";
 import { assertCanProcessPickup } from "@/modules/permissions/permissions";
+import { PICKUP_DESK_NOTE } from "@/schema/status-note";
 import type { JWTPayload } from "@/types";
 import { acceptPhotoUpload, presignPhotoUpload } from "@/utils/photo-upload";
 import { buildMediaUrl } from "@/utils/s3";
@@ -101,7 +102,7 @@ export const createOrderPickupEvent = async ({
       itemIds: uniqueItemIds,
       pickupEventId: event.id,
       by: user.id,
-      note: "Completed from order pickup desk",
+      note: PICKUP_DESK_NOTE,
     });
 
     if (handedOverIds.length !== requestedIds.length) {

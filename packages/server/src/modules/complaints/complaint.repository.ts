@@ -10,7 +10,6 @@ import {
   ordersServicesTable,
   ordersTable,
   servicesTable,
-  storesTable,
   usersTable,
 } from "@/db/schema";
 import { REWORKED_ROUND_STATUSES } from "@/modules/complaints/complaint.schema";
@@ -18,6 +17,7 @@ import type { NormalizedComplaintListQuery } from "@/modules/complaints/complain
 import {
   itemNameColumns,
   orderRefColumns,
+  userRefColumns,
 } from "@/modules/orders/order-read.repository";
 
 type ComplaintInsert = typeof complaintsTable.$inferInsert;
@@ -99,12 +99,29 @@ export const findItemLines = (executor: DbExecutor, itemId: number) =>
     columns: { complaint_id: true, status: true },
   });
 
+const lineHistory = {
+  handler: { columns: userRefColumns },
+  statusLogs: {
+    columns: {
+      id: true,
+      created_at: true,
+      from_status: true,
+      to_status: true,
+      note: true,
+    },
+    orderBy: { id: "asc" },
+    with: { changedBy: { columns: userRefColumns } },
+  },
+} as const;
+
 export const findComplaintDetailById = (id: number) =>
   db.query.complaintsTable.findFirst({
     where: { id },
     with: {
       orderService: {
+        columns: { id: true, status: true },
         with: {
+          ...lineHistory,
           service: { columns: { id: true, name: true } },
           // The Item code and descriptors live on the Item, which Rework lines
           // share, so this covers them too (ADR-0017).
@@ -117,14 +134,24 @@ export const findComplaintDetailById = (id: number) =>
               model: true,
               size: true,
             },
+            with: {
+              images: {
+                columns: {
+                  id: true,
+                  created_at: true,
+                  image_path: true,
+                  note: true,
+                },
+                where: { deleted_at: { isNull: true } },
+                orderBy: { id: "asc" },
+              },
+            },
           },
           order: {
-            columns: orderRefColumns,
+            columns: { ...orderRefColumns, created_at: true },
             with: {
-              customer: {
-                columns: { id: true, name: true, phone_number: true },
-              },
-              store: { columns: { id: true, name: true } },
+              createdBy: { columns: userRefColumns },
+              customer: { columns: { id: true, name: true } },
             },
           },
         },
@@ -134,16 +161,7 @@ export const findComplaintDetailById = (id: number) =>
           id: true,
           status: true,
         },
-        with: {
-          service: { columns: { id: true, name: true } },
-          handler: { columns: { id: true, name: true } },
-          // When the round reached the status it shows.
-          statusLogs: {
-            columns: { created_at: true },
-            orderBy: { id: "desc" },
-            limit: 1,
-          },
-        },
+        with: lineHistory,
         orderBy: { id: "asc" },
       },
       openedBy: { columns: { id: true, name: true } },
@@ -188,13 +206,10 @@ export const findComplaints = async (
         has_live_rework: hasLiveRework,
         order_id: ordersTable.id,
         order_code: ordersTable.code,
-        store_id: ordersTable.store_id,
-        store_name: storesTable.name,
-        customer_id: ordersTable.customer_id,
         customer_name: customersTable.name,
         service_name: servicesTable.name,
         ...itemNameColumns,
-        opened_by_name: usersTable.name,
+        handler_name: usersTable.name,
       })
       .from(complaintsTable)
       .innerJoin(
@@ -203,13 +218,12 @@ export const findComplaints = async (
       )
       .innerJoin(ordersTable, eq(ordersServicesTable.order_id, ordersTable.id))
       .innerJoin(customersTable, eq(ordersTable.customer_id, customersTable.id))
-      .innerJoin(storesTable, eq(ordersTable.store_id, storesTable.id))
       .innerJoin(itemsTable, eq(ordersServicesTable.item_id, itemsTable.id))
       .leftJoin(
         servicesTable,
         eq(ordersServicesTable.service_id, servicesTable.id)
       )
-      .innerJoin(usersTable, eq(complaintsTable.opened_by, usersTable.id))
+      .leftJoin(usersTable, eq(ordersServicesTable.handler_id, usersTable.id))
       .where(filters)
       .orderBy(desc(complaintsTable.id))
       .limit(normalized.limit)

@@ -4,16 +4,10 @@ interface SectionTitleProps {
   id?: string;
   title: ReactNode;
   count?: ReactNode;
-  as?: "h2" | "h3" | "span";
 }
 
-export const SectionTitle = ({
-  id,
-  title,
-  count,
-  as: Heading = "h2",
-}: SectionTitleProps) => (
-  <Heading id={id} className="text-headline font-semibold text-foreground">
+export const SectionTitle = ({ id, title, count }: SectionTitleProps) => (
+  <h2 id={id} className="text-headline font-semibold text-foreground">
     {title}
     {count ? (
       <span className="font-normal text-muted-foreground tabular-nums">
@@ -21,7 +15,7 @@ export const SectionTitle = ({
         · {count}
       </span>
     ) : null}
-  </Heading>
+  </h2>
 );
 
 interface SectionProps {

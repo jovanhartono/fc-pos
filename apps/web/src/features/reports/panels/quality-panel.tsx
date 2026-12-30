@@ -28,7 +28,11 @@ import {
   NeedsALookPlaceholder,
 } from "@/features/reports/components/needs-a-look";
 import type { NeedsALookItem } from "@/features/reports/components/needs-a-look";
-import { Pace, PersonName } from "@/features/reports/components/person-cells";
+import {
+  FigureTile,
+  Pace,
+  PersonName,
+} from "@/features/reports/components/person-cells";
 import { QcPileChart } from "@/features/reports/components/qc-per-day-chart";
 import { useOpenQcRejectsSheet } from "@/features/reports/components/qc-rejects-sheet";
 import { BadCount } from "@/features/reports/components/tone-chip";
@@ -312,15 +316,9 @@ const CheckerCard = ({ row, team, onOpen }: CheckerCardProps) => (
     </span>
     <span className="grid grid-cols-3 gap-2">
       {QUALITY_RATES.map((rate) => (
-        <span
-          key={rate.id}
-          className="grid content-start gap-0.5 rounded-md bg-muted/50 px-2.5 py-2"
-        >
-          <span className="text-subhead text-muted-foreground">
-            {rate.label}
-          </span>
+        <FigureTile key={rate.id} label={rate.label}>
           <Rate rate={rate} counts={row} />
-        </span>
+        </FigureTile>
       ))}
     </span>
   </button>

@@ -16,6 +16,7 @@ import type {
   GetComplaintsQuery,
   PostComplaintInput,
 } from "@/modules/complaints/complaint.schema";
+import { reworkOpening } from "@/modules/orders/order-read.repository";
 import { queueReworkLine } from "@/modules/orders/order-status-machine";
 import { isComplainableLine, isComplainableStatus } from "@/schema/complaint";
 import { isInWorkshop } from "@/schema/order-status";
@@ -26,6 +27,7 @@ import {
   unhandledStoreScope,
 } from "@/utils/authorization";
 import { buildPaginationMeta } from "@/utils/pagination";
+import { buildMediaUrl } from "@/utils/s3";
 
 type SubjectService = NonNullable<
   Awaited<ReturnType<typeof findComplaintSubjectService>>
@@ -181,7 +183,29 @@ export const getComplaintDetail = async (user: AuthUser, id: number) => {
 
   await assertStoreAccess(user, detail.orderService.order.store_id);
 
-  return detail;
+  const { item, ...subject } = detail.orderService;
+
+  return {
+    ...detail,
+    orderService: {
+      ...subject,
+      item: {
+        ...item,
+        images: item.images.map(({ image_path, ...image }) => ({
+          ...image,
+          image_url: buildMediaUrl(image_path),
+        })),
+      },
+    },
+    reworkLines: detail.reworkLines.map((line, index) => ({
+      ...line,
+      ...reworkOpening(
+        line.statusLogs.find((log) => log.from_status === null),
+        detail,
+        index === 0
+      ),
+    })),
+  };
 };
 
 export const listComplaints = async (
